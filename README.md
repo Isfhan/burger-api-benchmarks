@@ -1,349 +1,230 @@
-# BurgerAPI Benchmarks
+<h1 align="center">BurgerAPI Benchmarks</h1>
 
-A dedicated, Bun-native benchmark suite for [BurgerAPI](https://burger-api.com).
+<p align="center">
+  The official, reproducible benchmark suite for <a href="https://burger-api.com">BurgerAPI</a>,<br />
+  the AI-native, file-based API framework for Bun.
+</p>
 
-Performance is a feature, not a marketing number. Core suite = BurgerAPI only.
-Optional **battle/** compares frameworks and stays isolated.
+<p align="center">
+  <a href="https://github.com/Isfhan/burger-api"><b>Framework</b></a> ·
+  <a href="https://burger-api.com"><b>Docs</b></a> ·
+  <a href="#latest-results"><b>Latest results</b></a> ·
+  <a href="#run-it-yourself"><b>Run it yourself</b></a>
+</p>
 
-This repository is the single home for measuring BurgerAPI performance. It does
-not live inside the framework repository. The core suite measures how BurgerAPI
-behaves under load for real features (routing, hooks, validation, request
-handling, errors) and does not compare BurgerAPI with other frameworks.
+<p align="center">
+  <img alt="Bun" src="https://img.shields.io/badge/runtime-Bun%20%E2%89%A5%201.4.4-f9f1e1" />
+  <img alt="Load generator" src="https://img.shields.io/badge/load-Bombardier-ff9f1c" />
+  <img alt="Contestants" src="https://img.shields.io/badge/contestants-BurgerAPI%20·%20Elysia%201%2F2%20·%20Hono%204%2F5%20·%20Express-555" />
+</p>
 
-A separate, opt-in **battle** module (see [Framework comparison (battle)](#framework-comparison-battle))
-does compare BurgerAPI against other frameworks (Elysia 1, Elysia 2, Hono,
-Express). It is isolated under `battle/` and does not affect the core suite.
+---
 
-## Official Home for All BurgerAPI Benchmarks
+Performance is a feature, so it gets measured the same way every time, in the open.
+This repo is the **only** place BurgerAPI performance is measured. The framework
+repo ships no benchmark code and no numbers.
 
-**This repository is the official home for all BurgerAPI performance
-benchmarks.** All benchmark work — new scenarios, new engines, new reporters —
-must be implemented here, in `burger-api-benchmarks`.
+It has three tools:
 
-Do **not** create benchmark folders or benchmark code inside the `burger-api`
-framework repository. Keeping benchmarks here means the framework stays focused
-on the framework, ships no benchmark implementation, and does not embed any
-generated numbers. If you need a new measurement, add a scenario in
-`scenarios/` (see [Adding a benchmark](#adding-a-benchmark)) rather than
-modifying the framework repo.
+| Tool | Command | What it answers |
+|---|---|---|
+| **Core suite** | `bun run bench` | How does BurgerAPI behave under HTTP load, feature by feature? |
+| **Battle** | `bun run battle` | How does BurgerAPI compare with other Bun frameworks over real HTTP? |
+| **Overhead** | `bun run overhead` | How much work does each framework's fetch handler do, with no network at all? |
 
-## Why a separate repository?
+## Latest results
 
-Benchmark code is not framework code. Keeping it separate means:
+<!-- RESULTS:START -->
+Measured on 2026-12-18 on Windows, Intel Core i5-14400F, Bun 1.4.5, BurgerAPI
+1.0.0-beta.7 (`4a5e4fb`). One run per contestant, so differences of a few
+percent are within noise. Full tables, including p99 latency, startup and memory:
+[battle report](reports/battle/2026-12-18-0411/summary.md) ·
+[overhead report](reports/battle/overhead-2026-12-18-0413/summary.md).
 
-- The framework repository stays focused on the framework and ships no benchmark
-  implementation or generated numbers.
-- The benchmark suite can evolve (new scenarios, new engines, new reporters)
-  without touching framework internals.
-- Anyone can run, extend, or automate the benchmarks independently.
+**HTTP battle** (req/s over real HTTP, mean of 9 scenarios, higher is better)
 
-## Why Bombardier?
+| Framework | req/s | Scenario wins |
+|---|---:|---:|
+| Elysia 2 (rc.9) | 109,073 | 3 |
+| **BurgerAPI** | **108,558** | **4** |
+| Elysia 1 | 108,232 | 0 |
+| Hono 4 | 106,011 | 1 |
+| Hono 5 | 104,102 | 1 |
+| Express (on Bun) | 58,696 | 0 |
 
-[Bombardier](https://github.com/codesenberg/bombardier) is a mature, widely used
-HTTP load generator. It is fast, scriptable, and prints clear latency and
-throughput statistics. The runner drives Bombardier through Bun's `Bun.spawn`
-API (a Bun built-in for starting another program), parses its output, and turns
-it into structured reports.
+**In-process overhead** (ns per request through the fetch handler, mean of 9
+scenarios, lower is better)
 
-## Prerequisites
+| Framework | ns/op |
+|---|---:|
+| Elysia 1 | 605 |
+| Elysia 2 (rc.9) | 650 |
+| **BurgerAPI** | **674** |
+| Hono 5 | 1,056 |
+| Hono 4 | 1,150 |
 
-- [Bun](https://bun.sh) (>= 1.3.0)
-- [Bombardier](https://github.com/codesenberg/bombardier) on your `PATH`
+Over HTTP, the fast frameworks all land close to Bun's server ceiling. The
+overhead numbers show the remaining difference in framework work per request.
+<!-- RESULTS:END -->
 
-Install Bombardier (pick one):
+## How the comparison stays fair
 
-```bash
-# Go
-go install github.com/codesenberg/bombardier@latest
+- **Same route shape.** Every contestant implements the same `BattleRouteSpec`
+  for each scenario, so the difference is framework overhead, not app code.
+- **Correctness first.** Before warm-up, each contestant must return the exact
+  status, `content-type` and body the scenario expects. Validation scenarios
+  must also reject a bad body with a 4xx. A wrong answer shows as `FAIL` and is
+  never measured.
+- **Fresh process per contestant.** Each server (and each overhead run) starts in
+  its own process, so JIT state never leaks between frameworks.
+- **Shuffled order.** Contestants run in a seeded random order per scenario. The
+  seed is printed, so `--seed` reproduces a run. `--runs N` repeats everything
+  and reports the mean plus the min to max spread.
+- **Real validators.** BurgerAPI uses a Zod route schema, Elysia uses TypeBox,
+  Hono uses Zod through its validator, Express uses Zod `safeParse`.
+- **Honest caveats.** Everything runs on Bun. Express runs through Bun's Node
+  compatibility layer, so its column is "Express on Bun", and the report says so.
+- **Versions in every report.** Installed versions are read from `node_modules`
+  at runtime and printed in the header, along with the BurgerAPI commit, Bun
+  version, OS, CPU and memory.
 
-# macOS / Linux (Homebrew)
-brew install bombardier
+## Contestants
 
-# Or download a binary from the Bombardier releases page and add it to PATH
-```
+| Column | Package | Version |
+|---|---|---|
+| BurgerAPI | `burger-api` (your local working copy, linked) | current `main` |
+| Elysia | `elysia` | 1.4.32 |
+| Elysia 2 | `elysia2` → `npm:elysia@2.0.0-rc.9` | 2.0.0-rc.9 |
+| Hono | `hono` | 4.13.27 |
+| Hono 5 | `hono5` → `npm:hono@5.0.3` | 5.0.3 |
+| Express | `express` | 5.3.0 |
 
-Verify it is available:
+To bump a version, edit `package.json` and run `bun install`.
 
-```bash
+## Run it yourself
+
+**You need:** [Bun](https://bun.sh) 1.4.4 or newer and
+[Bombardier](https://github.com/codesenberg/bombardier) on your `PATH`.
+
+```sh
+go install github.com/codesenberg/bombardier@latest   # or: brew install bombardier
 bombardier --version
 ```
 
-## Setup
+**Set up** with the framework checked out next to this repo:
 
-From this repository root:
+```sh
+# once, in the framework package
+cd ../burger-api/packages/burger-api && bun install && bun run build && bun link
 
-```bash
+# in this repo
+bun link burger-api
 bun install
 ```
 
-This installs the benchmark dependencies. The local `burger-api` package is
-linked into this repo with [Bun's `link` command](https://bun.com/docs/pm/cli/link),
-which is the recommended way to use your local working copy of the framework.
+To benchmark a published release instead, set `"burger-api": "^1.0.0-beta"` in
+`package.json` and run `bun install`.
 
-To (re)establish the link, in the framework package register it, then link it
-here:
+### Battle
 
-```bash
-# one-time, in the burger-api framework package:
-cd ../burger-api/packages/burger-api && bun link
-
-# in this repository:
-bun link burger-api
+```sh
+bun run battle                  # every scenario, default profile
+bun run battle routing          # one group
+bun run battle routing/static   # one scenario
+bun run battle --profile quick  # quick | ci | full | default
+bun run battle --runs 3         # repeat and report means
+bun run battle --seed 42        # reproduce a contestant order
 ```
 
-After that, `bun install` keeps the `burger-api` entry as `"link:burger-api"`
-and resolves it to your local copy. No manual `node_modules` symlink is needed.
+| Scenario | What it measures |
+|---|---|
+| `routing/static` | Static GET returning a small JSON body |
+| `routing/param` | GET with one `:param` |
+| `routing/many-routes` | 100 static + 100 param routes, then one param route |
+| `json/echo` | JSON serialization of a small object |
+| `validation/body` | `{ name: string, age: number }` body validation, echoing the result |
+| `request/query` | Reading two query values |
+| `hooks/auth` | A before-handler hook checking `Authorization: Bearer bench` |
+| `errors/not-found` | An unregistered path (404) |
+| `response/text` | A plain-text response |
 
-The benchmark suite needs the built framework, so make sure `burger-api` is
-built first (`bun run build` in that repository).
+Each run reports req/s, p99 latency, startup time and memory after load.
 
-## Running benchmarks
+### Overhead
 
-Run every scenario:
+Over HTTP, every fast framework hits Bun's server ceiling, so the battle stops
+showing differences. The overhead tool skips the network: it calls each
+framework's in-process handler directly with a `Request` and reads the body.
 
-```bash
-bun run bench
+```sh
+bun run overhead                        # every scenario, 5 rounds of 300k calls
+bun run overhead routing/param          # one scenario
+bun run overhead --target burger,hono   # some contestants only
+bun run overhead --iterations 100000 --warmup 20000 --rounds 3
 ```
 
-Run one category:
+It measures BurgerAPI `fetchHandler()` (the portable path used on Cloudflare
+Workers, Deno, Vercel and Node), Elysia `app.handle()` and Hono `app.fetch()`.
+Express is not fetch-based and is skipped. On Bun, BurgerAPI's `serve()` uses
+Bun's native routes and does not go through this handler, so the battle is the
+better measure of that path.
 
-```bash
-bun run bench routing
-bun run bench validation
-bun run bench request
-bun run bench errors
+### Core suite
+
+```sh
+bun run bench                   # every scenario
+bun run bench validation        # one category
+bun run bench routing/static    # one scenario
+bun run bench --profile full
 ```
-
-Run a single scenario:
-
-```bash
-bun run bench routing/static
-bun run bench validation/body
-```
-
-### Benchmark profiles
-
-Profiles control duration, warm-up (a short period of traffic before measuring,
-so the server is settled), and concurrency (how many connections hit the server
-at once). No code changes are needed to switch.
-
-```bash
-bun run bench --profile quick   # short, low concurrency (fast local checks)
-bun run bench --profile ci      # moderate (continuous integration)
-bun run bench --profile full    # long, high concurrency (production numbers)
-bun run bench                   # same as --profile default
-```
-
-| Profile | Connections | Duration | Warm-up | Timeout |
-| --- | --- | --- | --- | --- |
-| default | 256 | 10s | 3s | 30s |
-| quick | 50 | 3s | 1s | 15s |
-| ci | 128 | 8s | 2s | 30s |
-| full | 512 | 30s | 5s | 60s |
-
-## Benchmark categories
 
 | Category | Scenarios |
-| --- | --- |
+|---|---|
 | routing | static, dynamic, wildcard, nested |
 | validation | none, query, params, body, coerce, response |
 | request | query-parsing, response-mutation, json |
 | errors | 404, 405, validation |
 
-Each scenario starts its own short-lived server, warms up, is measured by
-Bombardier, and then the server is stopped. This keeps scenarios isolated and
-easy to debug.
+### Profiles
+
+| Profile | Connections | Duration | Warm-up |
+|---|---|---|---|
+| `default` | 256 | 10s | 3s |
+| `quick` | 50 | 3s | 1s |
+| `ci` | 128 | 8s | 2s |
+| `full` | 512 | 30s | 5s |
 
 ## Reports
 
-Reports are written under `reports/<date>/` (and battle reports under
-`reports/battle/<YYYY-MM-DD-HHmm>/`) and raw Bombardier output under
-`results/<date>/`. Both directories are gitignored and local runs are never
-committed.
+Runs write to `reports/` and raw Bombardier output to `results/`. Both are
+gitignored. After a curated run, the maintainer commits only the newest battle
+and overhead summaries (`git add -f`) and removes the older ones, so the repo
+always shows one current result.
 
-The only committed report artifacts are the single latest curated battle +
-overhead report, committed by the maintainer after a curated run. Those
-summaries carry the measured BurgerAPI commit (short SHA + dirty flag). Because
-`reports/` is ignored, curated files are added explicitly with `git add -f`;
-every other report folder stays local and is pruned by the maintainer when the
-curated report is committed.
+## Add a scenario
 
-Each run produces:
+1. Create a file in a group folder, for example `scenarios/routing/my-case.ts`
+   (or `battle/scenarios/` for the comparison).
+2. Export a scenario with an `id`, `group`, `description`, `createApp()` and the
+   `targets` to hit.
+3. Add it to `scenarios/registry.ts` (or `battle/registry.ts`).
 
-- `reports/<date>/summary.md` — a GitHub-readable table of all results
-- `reports/<date>/summary.json` — the same data in JSON
-- `reports/<date>/<category>/<scenario>.json` — per-scenario details
-- `results/<date>/<scenario>_<METHOD>.txt` — raw Bombardier output
-
-Every report includes environment metadata for reproducibility: BurgerAPI
-version and the measured commit (short SHA plus a dirty flag), Bun version,
-operating system, CPU, memory, date, and the benchmark-suite Git commit.
-
-## Adding a benchmark
-
-1. Create a file in the relevant group folder, e.g.
-   `scenarios/routing/my-scenario.ts`.
-2. Export a `Scenario` with an `id`, `group`, `description`, `createApp()`
-   (which builds and returns a `Burger` app), and `targets` (the endpoints to
-   hit).
-3. Import it in `scenarios/registry.ts` and add it to the `scenarios` list.
-
-That is the only registration step. Nothing else needs to change.
-
-## Project structure
+## Project layout
 
 ```text
-burger-api-benchmarks/
-├── package.json
-├── tsconfig.json
-├── .gitignore
-├── configs/            # default / quick / ci / full profiles
-├── src/
-│   ├── index.ts        # CLI: selector + --profile
-│   ├── runner.ts       # starts/stops scenario servers, runs the engine
-│   ├── report.ts       # writes reports via Bun.write
-│   ├── system.ts       # environment metadata (Bun-native)
-│   ├── types.ts        # shared types
-│   ├── engine/         # BenchmarkEngine interface + Bombardier implementation
-│   └── reporter/       # Markdown + JSON reporters
-└── scenarios/
-    ├── registry.ts     # explicit list of all scenarios
-    ├── routing/
-    ├── validation/
-    ├── request/
-    └── errors/
+battle/        cross-framework battle and overhead tools
+  challengers/   one app per framework, same route shape
+  scenarios/     battle scenarios
+configs/       benchmark profiles
+scenarios/     core suite scenarios (BurgerAPI only)
+src/           runner, Bombardier engine, reporters, system info
+reports/       curated results (only the latest is committed)
 ```
 
-## Using the published BurgerAPI package
+See [AGENTS.md](./AGENTS.md) for the rules this repo follows.
 
-By default this repository depends on the local sibling
-`../burger-api/packages/burger-api` (a `link:` dependency) so benchmarks track
-your working copy. To benchmark a released version instead, change the
-`burger-api` entry in `package.json` to a published version, for example:
+## Related
 
-```json
-"dependencies": {
-  "burger-api": "^1.0.0-beta"
-}
-```
-
-Then run `bun install` again.
-
-## Framework comparison (battle)
-
-The `battle/` module is an opt-in, cross-framework comparison. It starts
-BurgerAPI alongside Elysia 1, Elysia 2, Hono, and Express, each implementing the
-**same route shape**, and bombards them with identical load settings so the
-numbers reflect framework overhead, not application logic.
-
-```bash
-bun run battle                  # all battle scenarios, default profile
-bun run battle routing          # one group
-bun run battle routing/static   # one scenario
-bun run battle --profile quick  # quick | ci | full | default
-bun run battle --runs 3         # run the whole selection 3 times, report means
-bun run battle --seed 42        # reproduce a shuffled contestant order
-```
-
-### Contestants and versions
-
-| Column | Package | Bump by editing `package.json` |
-| --- | --- | --- |
-| BurgerAPI | local `link:burger-api` working copy | re-link the framework package |
-| Elysia | `elysia` | `"elysia": "^1.4.30"` |
-| Elysia 2 | `elysia2` (`npm:elysia@2.0.0-rc.0`, the `rc` tag) | `"elysia2": "npm:elysia@<version>"` |
-| Hono | `hono` | `"hono": "^4.13.9"` |
-| Hono 5 | `hono5` (`npm:hono@5.0.0-rc.1`, the `next` tag) | `"hono5": "npm:hono@<version>"` |
-| Express | `express` | `"express": "^5.2.1"` |
-
-The installed versions are read from each package's `package.json` at runtime
-and printed in the report header, so a report always names what actually ran.
-After changing a version, run `bun install`.
-
-### Battle scenarios
-
-| Scenario | What it measures |
-| --- | --- |
-| `routing/static` | Static GET route returning a small JSON body |
-| `routing/param` | Dynamic GET route with one `:param` |
-| `routing/many-routes` | App with 100 static + 100 parameterized routes, then one param route hit |
-| `json/echo` | JSON serialization of a small object |
-| `validation/body` | Real `{ name: string, age: number }` body validation, echoing the validated body |
-| `request/query` | Reading two query string values through each framework query API |
-| `hooks/auth` | A before-handler hook checking `Authorization: Bearer bench` |
-| `errors/not-found` | Request to an unregistered path (404) |
-| `response/text` | Plain-text response |
-
-Each contestant implements the shared `BattleRouteSpec` for the scenario, so
-the difference is framework overhead, not application logic. Every scenario is
-listed explicitly in `battle/registry.ts` (no filesystem scanning).
-
-### Correctness gate
-
-After a contestant is ready and **before** warm-up, the runner sends the
-scenario target once and compares status, `content-type` (prefix match), and the
-exact JSON/text body to the scenario's `expect`. Validation scenarios also send
-an invalid body (`{"name":1}`) and require a 4xx. A mismatch logs
-`FAIL <reason>`, records a failed result with no measurement, and the report
-shows `FAIL` in that cell and lists the reason under "Failed correctness
-checks".
-
-### Metrics and noise control
-
-Each run reports throughput (req/s), p99 latency, startup time (spawn to ready),
-and post-load RSS (read from the server process over a stdin side channel).
-Bombardier's non-2xx count is listed when it is non-zero, except the expected
-404s in `errors/not-found`. Contestant order is shuffled per scenario with a
-seeded Fisher-Yates shuffle; the seed is printed and written to the report.
-`--runs N` repeats the whole selection and reports the mean per cell plus the
-req/s min-max spread.
-
-Reports are written to `reports/battle/<YYYY-MM-DD-HHmm>/summary.md` (side-by-side
-tables plus a per-scenario Winner column and an overall average) and
-`summary.json`. `reports/` is gitignored.
-
-**Runtime note:** all contestants run on Bun. Express is Node-based and runs
-under Bun's Node compatibility layer (not native Node), so its column is an
-"Express-on-Bun" measurement — this is stated in the report, not hidden. The
-report also footnotes each contestant's validator: BurgerAPI uses a Zod route
-schema, Elysia and Elysia 2 use TypeBox, Hono uses `@hono/zod-validator`, and
-Express uses Zod `safeParse` in the handler.
-
-## In-process overhead (fetch handler)
-
-The HTTP battle is bounded by Bun's single-thread HTTP ceiling, so at parity it
-can no longer show where framework overhead differs. `battle/overhead.ts`
-removes the network and the server entirely: for each battle scenario it builds
-every contestant's **public in-process handler** and calls it directly with a
-`Request`, awaiting the handler and reading the response body so lazy work is
-included.
-
-```bash
-bun run overhead                        # all scenarios, 5×300k iterations
-bun run overhead routing                # one group
-bun run overhead routing/param          # one scenario
-bun run overhead --target burger,hono   # only some contestants
-bun run overhead --iterations 100000    # shorter timed rounds
-bun run overhead --warmup 20000 --rounds 3
-```
-
-- **Handlers measured:** BurgerAPI `fetchHandler()` (the portable WinterCG path
-  — Cloudflare/Deno/Vercel/node-server), Elysia 1/2 `app.handle(request)`, Hono
-  `app.fetch(request)`. Express is skipped (not fetch-based) and the report says
-  so.
-- **Isolation:** each contestant runs in its own `Bun.spawn` process, so JIT
-  state never leaks between frameworks.
-- **Requests:** bodyless requests are prebuilt once outside the timed loop; POST
-  bodies are rebuilt per iteration for every contestant (a body can be read only
-  once), so the same construction cost is paid by all.
-- **Gate:** the same correctness gate as the HTTP battle runs before warm-up
-  (`battle/gate.ts`, shared by both runners).
-- **Output:** `reports/battle/overhead-<YYYY-MM-DD-HHmm>/summary.md` + `.json`
-  with a table per scenario (mean of rounds, min–max spread) and an overall mean.
-
-> Footnote: BurgerAPI's Bun `serve()` path is not measured here. On Bun,
-> `serve()` registers native per-method `routes` (static + `:param` + `*`) and
-> never enters this fetch handler for matched paths. The overhead benchmark
-> measures the portable fetch path — `burger.fetchHandler()` /
-> `toFetchHandler()` — the same code that runs on Cloudflare Workers, Deno,
-> Vercel and node-server.
+- [burger-api](https://github.com/Isfhan/burger-api): the framework, CLI and MCP server
+- [burger-api.com](https://burger-api.com): docs and blog
+- [burger-api-website](https://github.com/Isfhan/burger-api-website): the website source

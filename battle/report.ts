@@ -290,8 +290,8 @@ settings (connections, duration, warm-up) were applied to every contestant.
 
 > Fairness caveat: Express ran on Bun's Node compatibility, not raw Node. Treat
 > its column as "Express-on-Bun", never as native Node.
-> Elysia 2 (\`elysia2\`) and Hono 5 (\`hono5\`) are release candidates, reported
-> alongside the stable Elysia 1 and Hono 4 lines.
+> Elysia 2 (\`elysia2\`) is a release candidate, reported alongside the stable
+> Elysia 1 line. Hono 5 (\`hono5\`) and Hono 4 are both stable.
 `;
 }
 
