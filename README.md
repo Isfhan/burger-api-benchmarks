@@ -35,36 +35,33 @@ It has three tools:
 ## Latest results
 
 <!-- RESULTS:START -->
-Measured on 2026-12-18 on Windows, Intel Core i5-14400F, Bun 1.4.5, BurgerAPI
-1.0.0-beta.7 (`4a5e4fb`). One run per contestant, so differences of a few
-percent are within noise. Full tables, including p99 latency, startup and memory:
-[battle report](reports/battle/2026-12-18-0411/summary.md) ·
-[overhead report](reports/battle/overhead-2026-12-18-0413/summary.md).
+Measured on 2026-12-19 on Windows, Intel Core i5-14400F, Bun 1.4.5, BurgerAPI 1.0.0-beta.7 (`3e30227`). 3 runs per contestant, server and load generator on separate CPUs (server 0-3 · client 4-15). Differences under about 3% are within run-to-run noise. Full tables with latency, startup and memory: [battle report](reports/battle/2026-12-19-0234/summary.md).
 
-**HTTP battle** (req/s over real HTTP, mean of 9 scenarios, higher is better)
+**HTTP battle** (requests per second over real HTTP, average of 9 scenarios, higher is better)
 
-| Framework | req/s | Scenario wins |
-|---|---:|---:|
-| Elysia 2 (rc.9) | 109,073 | 3 |
-| **BurgerAPI** | **108,558** | **4** |
-| Elysia 1 | 108,232 | 0 |
-| Hono 4 | 106,011 | 1 |
-| Hono 5 | 104,102 | 1 |
-| Express (on Bun) | 58,696 | 0 |
+| Framework | req/s | vs fastest | Scenario wins |
+|---|---:|---:|---:|
+| Elysia 2 | 118,737 | — | 3 |
+| Elysia | 118,521 | -0.2% | 5 |
+| **BurgerAPI** | 118,383 | -0.3% | 1 |
+| Hono 5 | 111,435 | -6.1% | 0 |
 
-**In-process overhead** (ns per request through the fetch handler, mean of 9
-scenarios, lower is better)
+<details>
+<summary>Per scenario (req/s, best in bold)</summary>
 
-| Framework | ns/op |
-|---|---:|
-| Elysia 1 | 605 |
-| Elysia 2 (rc.9) | 650 |
-| **BurgerAPI** | **674** |
-| Hono 5 | 1,056 |
-| Hono 4 | 1,150 |
+| Scenario | BurgerAPI | Elysia | Elysia 2 | Hono 5 |
+|---|---:|---:|---:|---:|
+| routing/static | 121,540 | **123,118** | 122,433 | 116,621 |
+| routing/param | 121,859 | **124,268** | 120,780 | 116,370 |
+| routing/many-routes | 118,030 | 113,354 | **120,466** | 112,167 |
+| json/echo | 122,265 | **124,157** | 120,938 | 118,854 |
+| validation/body | 101,911 | 101,164 | **103,487** | 86,600 |
+| request/query | 120,148 | 120,280 | **121,292** | 114,663 |
+| hooks/auth | 114,371 | **115,369** | 115,140 | 105,084 |
+| errors/not-found | **124,873** | 121,549 | 123,308 | 114,747 |
+| response/text | 120,454 | **123,431** | 120,787 | 117,813 |
 
-Over HTTP, the fast frameworks all land close to Bun's server ceiling. The
-overhead numbers show the remaining difference in framework work per request.
+</details>
 <!-- RESULTS:END -->
 
 ## How the comparison stays fair

@@ -112,7 +112,10 @@ export async function collectMetadata(profile: string): Promise<ReportMeta> {
 
   const gitCommit = (await spawnText(['git', 'rev-parse', 'HEAD'])) ?? 'unknown';
   const { burgerApiCommit, burgerApiDirty } = await collectFrameworkGit();
-  const date = new Date().toISOString().slice(0, 10);
+  // Local date, so it matches the report folder name.
+  const now = new Date();
+  const pad = (value: number) => String(value).padStart(2, '0');
+  const date = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
 
   return {
     burgerApiVersion,
