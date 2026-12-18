@@ -80,6 +80,10 @@ overhead numbers show the remaining difference in framework work per request.
 - **Shuffled order.** Contestants run in a seeded random order per scenario. The
   seed is printed, so `--seed` reproduces a run. `--runs N` repeats everything
   and reports the mean plus the min to max spread.
+- **Separate CPUs.** The server and bombardier run on separate logical CPUs
+  (server on the first quarter, bombardier on the rest), so they do not compete
+  for the same cores. This halves run-to-run noise. Windows and Linux only;
+  `--no-pin` turns it off.
 - **Real validators.** BurgerAPI uses a Zod route schema, Elysia uses TypeBox,
   Hono uses Zod through its validator, Express uses Zod `safeParse`.
 - **Honest caveats.** Everything runs on Bun. Express runs through Bun's Node
@@ -134,6 +138,8 @@ bun run battle routing/static   # one scenario
 bun run battle --profile quick  # quick | ci | full | default
 bun run battle --runs 3         # repeat and report means
 bun run battle --seed 42        # reproduce a contestant order
+bun run battle --target burger,elysia2   # some contestants only
+bun run battle --no-pin         # let server and bombardier share CPUs
 ```
 
 | Scenario | What it measures |

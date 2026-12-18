@@ -253,7 +253,7 @@ under Bun's Node compatibility layer (not native Node); its numbers reflect that
 **Noise control:** contestant order was shuffled per scenario with a seeded
 Fisher-Yates shuffle (seed ${outcome.seed}); each cell is the mean of ${runsLabel}
 with the req/s min–max spread shown in parentheses.
-
+${outcome.pin ? `**CPU pinning:** ${outcome.pin} (logical CPUs).\n` : ''}
 ## Throughput (requests/sec, higher is better)
 
 ${buildThroughputTable(rows, outcome.runs)}

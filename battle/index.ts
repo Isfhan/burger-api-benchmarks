@@ -3,7 +3,8 @@ import { runBattle } from './runner';
 import { collectMetadata } from '../src/system';
 import { collectFrameworkVersions } from './versions';
 import { writeBattleReport } from './report';
-import { CONTESTANT_ORDER, CONTESTANT_LABEL } from './types';
+import { createPinPlan } from '../src/affinity';
+import { CONTESTANT_ORDER, CONTESTANT_LABEL, type ContestantName } from './types';
 
 const VALID_PROFILES = ['default', 'quick', 'ci', 'full'];
 
@@ -12,12 +13,16 @@ interface CliOptions {
   profile: string;
   runs: number;
   seed: number;
+  targets?: ContestantName[];
+  pin: boolean;
 }
 
 function parseArgs(argv: string[]): CliOptions {
   let profile = 'default';
   let runs = 1;
   let seed: number | undefined;
+  let targets: ContestantName[] | undefined;
+  let pin = true;
   const positionals: string[] = [];
 
   for (let i = 0; i < argv.length; i++) {
@@ -30,6 +35,14 @@ function parseArgs(argv: string[]): CliOptions {
       runs = Number(argv[++i]);
     } else if (arg.startsWith('--runs=')) {
       runs = Number(arg.slice('--runs='.length));
+    } else if (arg === '--pin') {
+      pin = true;
+    } else if (arg === '--no-pin') {
+      pin = false;
+    } else if (arg === '--target') {
+      targets = parseTargets(argv[++i] ?? '');
+    } else if (arg.startsWith('--target=')) {
+      targets = parseTargets(arg.slice('--target='.length));
     } else if (arg === '--seed') {
       seed = Number(argv[++i]);
     } else if (arg.startsWith('--seed=')) {
@@ -55,7 +68,17 @@ function parseArgs(argv: string[]): CliOptions {
     seed = seed >>> 0;
   }
 
-  return { selector: positionals[0], profile, runs, seed };
+  return { selector: positionals[0], profile, runs, seed, targets, pin };
+}
+
+function parseTargets(value: string): ContestantName[] {
+  const names = value.split(',').map((part) => part.trim()).filter(Boolean);
+  const bad = names.filter((n) => !CONTESTANT_ORDER.includes(n as ContestantName));
+  if (names.length === 0 || bad.length > 0) {
+    console.error(`Invalid --target "${value}". Valid targets: ${CONTESTANT_ORDER.join(', ')}`);
+    process.exit(1);
+  }
+  return names as ContestantName[];
 }
 
 function selectScenarios(selector?: string) {
@@ -69,18 +92,23 @@ function selectScenarios(selector?: string) {
   process.exit(1);
 }
 
-const { selector, profile, runs, seed } = parseArgs(process.argv.slice(2));
+const { selector, profile, runs, seed, targets, pin } = parseArgs(process.argv.slice(2));
 const selected = selectScenarios(selector);
+// Pinned by default: halves run-to-run noise on a single machine.
+const pinPlan = pin ? createPinPlan() : undefined;
+if (pin && !pinPlan) {
+  console.log('CPU pinning unavailable here (needs Windows or Linux, 4+ CPUs); running unpinned.');
+}
 
 console.log(
   `BurgerAPI Battle — running ${selected.length} scenario(s) with profile "${profile}" (runs: ${runs}, seed: ${seed})`,
 );
 console.log(
-  `Contestants: ${CONTESTANT_ORDER.map((c) => CONTESTANT_LABEL[c]).join(' · ')} (all on Bun)\n`,
+  `Contestants: ${(targets ?? CONTESTANT_ORDER).map((c) => CONTESTANT_LABEL[c]).join(' · ')} (all on Bun)\n`,
 );
 
 const meta = await collectMetadata(profile);
 const versions = await collectFrameworkVersions();
-const outcome = await runBattle(selected, { profile, runs, seed });
+const outcome = await runBattle(selected, { profile, runs, seed, targets, pin: pinPlan });
 const dir = await writeBattleReport(meta, outcome, versions);
 console.log(`\nBattle report written to ${dir}/`);

@@ -8,6 +8,8 @@ export interface EngineRunOptions {
   connections: number;
   durationSec: number;
   timeoutSec: number;
+  /** CPU mask the load generator runs on (unpinned when absent). */
+  affinity?: bigint;
 }
 
 export interface EngineRunResult {
