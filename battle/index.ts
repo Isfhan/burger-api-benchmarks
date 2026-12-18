@@ -112,3 +112,4 @@ const versions = await collectFrameworkVersions();
 const outcome = await runBattle(selected, { profile, runs, seed, targets, pin: pinPlan });
 const dir = await writeBattleReport(meta, outcome, versions);
 console.log(`\nBattle report written to ${dir}/`);
+console.log('Show it in the README with: bun run readme');

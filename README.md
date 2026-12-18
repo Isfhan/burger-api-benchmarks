@@ -140,6 +140,7 @@ bun run battle --runs 3         # repeat and report means
 bun run battle --seed 42        # reproduce a contestant order
 bun run battle --target burger,elysia2   # some contestants only
 bun run battle --no-pin         # let server and bombardier share CPUs
+bun run readme                  # show the newest full battle in this README
 ```
 
 | Scenario | What it measures |
@@ -206,6 +207,12 @@ Runs write to `reports/` and raw Bombardier output to `results/`. Both are
 gitignored. After a curated run, the maintainer commits only the newest battle
 and overhead summaries (`git add -f`) and removes the older ones, so the repo
 always shows one current result.
+
+`bun run readme` rewrites the [Latest results](#latest-results) section from
+the newest full battle (one that ran every scenario). It adds the overhead
+table only when the newest overhead report measured the same BurgerAPI commit.
+Pass a report folder to pick a specific battle:
+`bun run readme reports/battle/<folder>`.
 
 ## Add a scenario
 

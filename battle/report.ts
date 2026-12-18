@@ -312,7 +312,7 @@ export async function writeBattleReport(
   await Bun.write(`${dir}/summary.md`, content);
 
   const json = JSON.stringify(
-    { meta, versions, seed: outcome.seed, runs: outcome.runs, results: outcome.results },
+    { meta, versions, seed: outcome.seed, runs: outcome.runs, pin: outcome.pin, results: outcome.results },
     null,
     2,
   );
