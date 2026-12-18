@@ -186,7 +186,11 @@ export async function runBattle(
   let portOffset = 0;
 
   console.log(`Seed: ${options.seed} · runs: ${options.runs}`);
-  if (options.pin) console.log(`CPU pinning: ${options.pin.label}`);
+  if (options.pin) {
+    // Children inherit this mask: every bombardier run starts on the client CPUs.
+    await pinProcess(process.pid, options.pin.client);
+    console.log(`CPU pinning: ${options.pin.label}`);
+  }
 
   for (let run = 0; run < options.runs; run++) {
     for (const scenario of scenarios) {
@@ -248,7 +252,6 @@ export async function runBattle(
             connections: config.connections,
             durationSec: config.warmupSec,
             timeoutSec: config.timeoutSec,
-            affinity: options.pin?.client,
           });
 
           const { metrics } = await engine.run({
@@ -259,7 +262,6 @@ export async function runBattle(
             connections: config.connections,
             durationSec: config.durationSec,
             timeoutSec: config.timeoutSec,
-            affinity: options.pin?.client,
           });
 
           const rssBytes = await readRss(child, stream);

@@ -3,8 +3,10 @@
  * separate logical CPUs so they stop competing for the same cores.
  *
  * The server gets the first quarter of the logical CPUs (at least 2), the
- * load generator gets the rest. Supported on Windows (`start /affinity`,
- * `ProcessorAffinity`) and Linux (`taskset`); other platforms run unpinned.
+ * load generator gets the rest. The runner pins itself to the client CPUs,
+ * so every load-generator process it starts inherits them; each server is
+ * then moved to the server CPUs. Windows (`ProcessorAffinity`) and Linux
+ * (`taskset`) only; other platforms run unpinned.
  */
 
 export interface PinPlan {
@@ -50,11 +52,4 @@ export async function pinProcess(pid: number, mask: bigint): Promise<void> {
   if ((await proc.exited) !== 0) {
     throw new Error(`Could not pin process ${pid}: ${err.trim()}`);
   }
-}
-
-/** Wraps a command so it starts already pinned to `mask`. */
-export function pinnedCommand(cmd: string[], mask: bigint): string[] {
-  return process.platform === 'win32'
-    ? ['cmd', '/c', 'start', '""', '/b', '/wait', '/affinity', mask.toString(16), ...cmd]
-    : ['taskset', mask.toString(16), ...cmd];
 }

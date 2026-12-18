@@ -1,6 +1,5 @@
 import type { BenchmarkEngine, EngineRunOptions, EngineRunResult } from './types';
 import type { Metrics } from '../types';
-import { pinnedCommand } from '../affinity';
 
 function toMs(value: number, unit: string): number {
   switch (unit.toLowerCase()) {
@@ -83,8 +82,7 @@ export const bombardierEngine: BenchmarkEngine = {
       args.push('-H', `${key}: ${value}`);
     }
 
-    const cmd = opts.affinity ? pinnedCommand([bin, ...args], opts.affinity) : [bin, ...args];
-    const proc = Bun.spawn(cmd, { stdout: 'pipe', stderr: 'pipe' });
+    const proc = Bun.spawn([bin, ...args], { stdout: 'pipe', stderr: 'pipe' });
     const raw = await new Response(proc.stdout).text();
     const errOut = await new Response(proc.stderr).text();
     const code = await proc.exited;
