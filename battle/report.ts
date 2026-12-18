@@ -253,7 +253,7 @@ under Bun's Node compatibility layer (not native Node); its numbers reflect that
 **Noise control:** contestant order was shuffled per scenario with a seeded
 Fisher-Yates shuffle (seed ${outcome.seed}); each cell is the mean of ${runsLabel}
 with the req/s min–max spread shown in parentheses.
-
+${outcome.pin ? `**CPU pinning:** ${outcome.pin} (logical CPUs).\n` : ''}
 ## Throughput (requests/sec, higher is better)
 
 ${buildThroughputTable(rows, outcome.runs)}
@@ -290,8 +290,8 @@ settings (connections, duration, warm-up) were applied to every contestant.
 
 > Fairness caveat: Express ran on Bun's Node compatibility, not raw Node. Treat
 > its column as "Express-on-Bun", never as native Node.
-> Elysia 2 (\`elysia2\`) and Hono 5 (\`hono5\`) are release candidates, reported
-> alongside the stable Elysia 1 and Hono 4 lines.
+> Elysia 2 (\`elysia2\`) is a release candidate, reported alongside the stable
+> Elysia 1 line. Hono 5 (\`hono5\`) and Hono 4 are both stable.
 `;
 }
 
@@ -312,7 +312,7 @@ export async function writeBattleReport(
   await Bun.write(`${dir}/summary.md`, content);
 
   const json = JSON.stringify(
-    { meta, versions, seed: outcome.seed, runs: outcome.runs, results: outcome.results },
+    { meta, versions, seed: outcome.seed, runs: outcome.runs, pin: outcome.pin, results: outcome.results },
     null,
     2,
   );

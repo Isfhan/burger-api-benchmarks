@@ -17,14 +17,13 @@ jobs:
 
       # The benchmarks depend on the local framework working copy (linked via
       # `bun link`). Check out the framework repo inside the workspace so the
-      # link resolves. The validation APIs live on the
-      # `feat/burger-api-v1` branch; override the repo variable BURGER_API_REF
-      # if they move to a different branch/tag.
+      # link resolves. Uses the framework's main branch; set the repo
+      # variable BURGER_API_REF to test another branch or tag.
       - name: Checkout framework (burger-api)
         uses: actions/checkout@v4
         with:
           repository: isfhan/burger-api
-          ref: ${{ vars.BURGER_API_REF || 'feat/burger-api-v1' }}
+          ref: ${{ vars.BURGER_API_REF || 'main' }}
           path: burger-api
 
       - uses: oven-sh/setup-bun@v2

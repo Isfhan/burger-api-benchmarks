@@ -1,0 +1,931 @@
+{
+  "meta": {
+    "burgerApiVersion": "1.0.0-beta.7",
+    "burgerApiCommit": "4a5e4fb",
+    "burgerApiDirty": false,
+    "bunVersion": "1.4.5",
+    "os": "win32",
+    "arch": "x64",
+    "cpu": "Intel(R) Core(TM) i5-14400F",
+    "cores": 16,
+    "memory": "31.8 GB",
+    "date": "2026-12-17",
+    "gitCommit": "4257be3646a23edaa4c02d35743c89201adf8e14",
+    "profile": "overhead"
+  },
+  "versions": {
+    "elysia": "1.4.32",
+    "elysia2": "2.0.0-rc.9",
+    "hono": "4.13.27",
+    "hono5": "5.0.3",
+    "express": "5.3.0",
+    "zodValidator": "0.9.1"
+  },
+  "config": {
+    "iterations": 300000,
+    "warmup": 50000,
+    "rounds": 5
+  },
+  "results": [
+    {
+      "scenarioId": "routing/static",
+      "group": "routing",
+      "description": "Static GET route returning a small JSON body",
+      "contestant": "burger",
+      "iterations": 300000,
+      "warmup": 50000,
+      "rounds": [
+        2232470.0867612297,
+        1852811.4251763718,
+        2202657.726813173,
+        2209720.1168499985,
+        2247125.3648769804
+      ],
+      "meanOpsPerSec": 2148956.9440955506,
+      "minOpsPerSec": 1852811.4251763718,
+      "maxOpsPerSec": 2247125.3648769804,
+      "meanNsPerOp": 467.8421333333334,
+      "failed": false
+    },
+    {
+      "scenarioId": "routing/static",
+      "group": "routing",
+      "description": "Static GET route returning a small JSON body",
+      "contestant": "elysia",
+      "iterations": 300000,
+      "warmup": 50000,
+      "rounds": [
+        2680670.489302784,
+        2888420.322925392,
+        2912095.4856695784,
+        2913588.783848616,
+        2894855.9374942696
+      ],
+      "meanOpsPerSec": 2857926.203848128,
+      "minOpsPerSec": 2680670.489302784,
+      "maxOpsPerSec": 2913588.783848616,
+      "meanNsPerOp": 350.26120000000003,
+      "failed": false
+    },
+    {
+      "scenarioId": "routing/static",
+      "group": "routing",
+      "description": "Static GET route returning a small JSON body",
+      "contestant": "elysia2",
+      "iterations": 300000,
+      "warmup": 50000,
+      "rounds": [
+        2328124.2845868086,
+        2294765.7158942367,
+        2193370.4646582226,
+        2251790.7365832673,
+        2337865.1550550107
+      ],
+      "meanOpsPerSec": 2281183.2713555093,
+      "minOpsPerSec": 2193370.4646582226,
+      "maxOpsPerSec": 2337865.1550550107,
+      "meanNsPerOp": 438.6111333333332,
+      "failed": false
+    },
+    {
+      "scenarioId": "routing/static",
+      "group": "routing",
+      "description": "Static GET route returning a small JSON body",
+      "contestant": "hono",
+      "iterations": 300000,
+      "warmup": 50000,
+      "rounds": [
+        1364081.5502514,
+        1377560.368139233,
+        1352388.791942648,
+        1362858.9145737325,
+        1358758.4209053135
+      ],
+      "meanOpsPerSec": 1363129.6091624654,
+      "minOpsPerSec": 1352388.791942648,
+      "maxOpsPerSec": 1377560.368139233,
+      "meanNsPerOp": 733.6329999999999,
+      "failed": false
+    },
+    {
+      "scenarioId": "routing/static",
+      "group": "routing",
+      "description": "Static GET route returning a small JSON body",
+      "contestant": "hono5",
+      "iterations": 300000,
+      "warmup": 50000,
+      "rounds": [
+        1546150.2662213068,
+        1581345.187096856,
+        1611424.3541008332,
+        1582341.0736184178,
+        1520360.6700938984
+      ],
+      "meanOpsPerSec": 1568324.3102262625,
+      "minOpsPerSec": 1520360.6700938984,
+      "maxOpsPerSec": 1611424.3541008332,
+      "meanNsPerOp": 637.8846666666666,
+      "failed": false
+    },
+    {
+      "scenarioId": "routing/param",
+      "group": "routing",
+      "description": "Dynamic GET route with one :param returning JSON",
+      "contestant": "burger",
+      "iterations": 300000,
+      "warmup": 50000,
+      "rounds": [
+        1540187.338119893,
+        1546201.2669573184,
+        1488939.4135663228,
+        1538762.9781834183,
+        1508384.3544341223
+      ],
+      "meanOpsPerSec": 1524495.070252215,
+      "minOpsPerSec": 1488939.4135663228,
+      "maxOpsPerSec": 1546201.2669573184,
+      "meanNsPerOp": 656.0941333333333,
+      "failed": false
+    },
+    {
+      "scenarioId": "routing/param",
+      "group": "routing",
+      "description": "Dynamic GET route with one :param returning JSON",
+      "contestant": "elysia",
+      "iterations": 300000,
+      "warmup": 50000,
+      "rounds": [
+        1808634.4207245393,
+        1483049.4859008954,
+        1689778.1377631044,
+        1603070.2000471305,
+        1778876.2008896752
+      ],
+      "meanOpsPerSec": 1672681.689065069,
+      "minOpsPerSec": 1483049.4859008954,
+      "maxOpsPerSec": 1808634.4207245393,
+      "meanNsPerOp": 600.9878000000001,
+      "failed": false
+    },
+    {
+      "scenarioId": "routing/param",
+      "group": "routing",
+      "description": "Dynamic GET route with one :param returning JSON",
+      "contestant": "elysia2",
+      "iterations": 300000,
+      "warmup": 50000,
+      "rounds": [
+        1837211.9940547817,
+        1844091.8677392725,
+        1895196.8762101624,
+        1831450.398828848,
+        1863657.315662549
+      ],
+      "meanOpsPerSec": 1854321.6904991227,
+      "minOpsPerSec": 1831450.398828848,
+      "maxOpsPerSec": 1895196.8762101624,
+      "meanNsPerOp": 539.3639333333333,
+      "failed": false
+    },
+    {
+      "scenarioId": "routing/param",
+      "group": "routing",
+      "description": "Dynamic GET route with one :param returning JSON",
+      "contestant": "hono",
+      "iterations": 300000,
+      "warmup": 50000,
+      "rounds": [
+        1009677.421526188,
+        1081129.0013935752,
+        1093444.689740536,
+        1124351.3897920137,
+        1132555.8463287835
+      ],
+      "meanOpsPerSec": 1088231.6697562193,
+      "minOpsPerSec": 1009677.421526188,
+      "maxOpsPerSec": 1132555.8463287835,
+      "meanNsPerOp": 920.4551333333333,
+      "failed": false
+    },
+    {
+      "scenarioId": "routing/param",
+      "group": "routing",
+      "description": "Dynamic GET route with one :param returning JSON",
+      "contestant": "hono5",
+      "iterations": 300000,
+      "warmup": 50000,
+      "rounds": [
+        1174535.1385677403,
+        1213026.938902259,
+        1226765.0695821147,
+        1234818.422009075,
+        1234413.980478978
+      ],
+      "meanOpsPerSec": 1216711.9099080334,
+      "minOpsPerSec": 1174535.1385677403,
+      "maxOpsPerSec": 1234818.422009075,
+      "meanNsPerOp": 822.1746666666666,
+      "failed": false
+    },
+    {
+      "scenarioId": "routing/many-routes",
+      "group": "routing",
+      "description": "App with 100 static + 100 parameterized routes, one param route hit",
+      "contestant": "burger",
+      "iterations": 300000,
+      "warmup": 50000,
+      "rounds": [
+        1695581.033230562,
+        1701570.606388717,
+        1641408.1312076014,
+        1643083.8493073035,
+        1672822.6540335095
+      ],
+      "meanOpsPerSec": 1670893.2548335386,
+      "minOpsPerSec": 1641408.1312076014,
+      "maxOpsPerSec": 1701570.606388717,
+      "meanNsPerOp": 598.6194666666667,
+      "failed": false
+    },
+    {
+      "scenarioId": "routing/many-routes",
+      "group": "routing",
+      "description": "App with 100 static + 100 parameterized routes, one param route hit",
+      "contestant": "elysia",
+      "iterations": 300000,
+      "warmup": 50000,
+      "rounds": [
+        1824817.5182481748,
+        1902279.8824391037,
+        1881146.6466679885,
+        1994858.5844749475,
+        1938807.3620393144
+      ],
+      "meanOpsPerSec": 1908381.9987739057,
+      "minOpsPerSec": 1824817.5182481748,
+      "maxOpsPerSec": 1994858.5844749475,
+      "meanNsPerOp": 524.4690666666667,
+      "failed": false
+    },
+    {
+      "scenarioId": "routing/many-routes",
+      "group": "routing",
+      "description": "App with 100 static + 100 parameterized routes, one param route hit",
+      "contestant": "elysia2",
+      "iterations": 300000,
+      "warmup": 50000,
+      "rounds": [
+        1947180.774315906,
+        1951137.0251013783,
+        1985095.8999829283,
+        1800229.7093109083,
+        1878305.8182401017
+      ],
+      "meanOpsPerSec": 1912389.8453902446,
+      "minOpsPerSec": 1800229.7093109083,
+      "maxOpsPerSec": 1985095.8999829283,
+      "meanNsPerOp": 523.5436000000001,
+      "failed": false
+    },
+    {
+      "scenarioId": "routing/many-routes",
+      "group": "routing",
+      "description": "App with 100 static + 100 parameterized routes, one param route hit",
+      "contestant": "hono",
+      "iterations": 300000,
+      "warmup": 50000,
+      "rounds": [
+        810894.9685588991,
+        612352.2470571883,
+        775298.7743043245,
+        778602.9527219312,
+        800052.6968042965
+      ],
+      "meanOpsPerSec": 755440.3278893279,
+      "minOpsPerSec": 612352.2470571883,
+      "maxOpsPerSec": 810894.9685588991,
+      "meanNsPerOp": 1338.0693999999999,
+      "failed": false
+    },
+    {
+      "scenarioId": "routing/many-routes",
+      "group": "routing",
+      "description": "App with 100 static + 100 parameterized routes, one param route hit",
+      "contestant": "hono5",
+      "iterations": 300000,
+      "warmup": 50000,
+      "rounds": [
+        869072.4910746255,
+        875608.6939770966,
+        896071.8004412256,
+        902711.7460852404,
+        908494.056026223
+      ],
+      "meanOpsPerSec": 890391.7575208822,
+      "minOpsPerSec": 869072.4910746255,
+      "maxOpsPerSec": 908494.056026223,
+      "meanNsPerOp": 1123.4385333333332,
+      "failed": false
+    },
+    {
+      "scenarioId": "json/echo",
+      "group": "json",
+      "description": "GET returning a JSON object (serialization overhead)",
+      "contestant": "burger",
+      "iterations": 300000,
+      "warmup": 50000,
+      "rounds": [
+        1987251.1216376536,
+        1992775.5244653046,
+        2104328.3930717087,
+        2095282.2624578495,
+        2036024.0522308035
+      ],
+      "meanOpsPerSec": 2043132.2707726639,
+      "minOpsPerSec": 1987251.1216376536,
+      "maxOpsPerSec": 2104328.3930717087,
+      "meanNsPerOp": 489.7294666666668,
+      "failed": false
+    },
+    {
+      "scenarioId": "json/echo",
+      "group": "json",
+      "description": "GET returning a JSON object (serialization overhead)",
+      "contestant": "elysia",
+      "iterations": 300000,
+      "warmup": 50000,
+      "rounds": [
+        2163493.782840033,
+        2287868.804451278,
+        2388845.04915845,
+        2414323.6996452566,
+        2322466.769371308
+      ],
+      "meanOpsPerSec": 2315399.6210932652,
+      "minOpsPerSec": 2163493.782840033,
+      "maxOpsPerSec": 2414323.6996452566,
+      "meanNsPerOp": 432.5373999999999,
+      "failed": false
+    },
+    {
+      "scenarioId": "json/echo",
+      "group": "json",
+      "description": "GET returning a JSON object (serialization overhead)",
+      "contestant": "elysia2",
+      "iterations": 300000,
+      "warmup": 50000,
+      "rounds": [
+        2013839.1023110817,
+        2063228.319596817,
+        1971001.3146578774,
+        1967767.9608020624,
+        1789301.4090152166
+      ],
+      "meanOpsPerSec": 1961027.621276611,
+      "minOpsPerSec": 1789301.4090152166,
+      "maxOpsPerSec": 2063228.319596817,
+      "meanNsPerOp": 511.133,
+      "failed": false
+    },
+    {
+      "scenarioId": "json/echo",
+      "group": "json",
+      "description": "GET returning a JSON object (serialization overhead)",
+      "contestant": "hono",
+      "iterations": 300000,
+      "warmup": 50000,
+      "rounds": [
+        1302606.8636960862,
+        1264177.2207906584,
+        1353739.9095611493,
+        1329672.891604179,
+        1239635.613243605
+      ],
+      "meanOpsPerSec": 1297966.4997791355,
+      "minOpsPerSec": 1239635.613243605,
+      "maxOpsPerSec": 1353739.9095611493,
+      "meanNsPerOp": 771.2334666666668,
+      "failed": false
+    },
+    {
+      "scenarioId": "json/echo",
+      "group": "json",
+      "description": "GET returning a JSON object (serialization overhead)",
+      "contestant": "hono5",
+      "iterations": 300000,
+      "warmup": 50000,
+      "rounds": [
+        1487867.9249400392,
+        1498981.4421100866,
+        1520884.7899353928,
+        1408042.8345404172,
+        1545975.7735289796
+      ],
+      "meanOpsPerSec": 1492350.553010983,
+      "minOpsPerSec": 1408042.8345404172,
+      "maxOpsPerSec": 1545975.7735289796,
+      "meanNsPerOp": 670.7561333333331,
+      "failed": false
+    },
+    {
+      "scenarioId": "validation/body",
+      "group": "validation",
+      "description": "POST with JSON body parsing + real schema validation, echoing the body",
+      "contestant": "burger",
+      "iterations": 300000,
+      "warmup": 50000,
+      "rounds": [
+        591055.4398181441,
+        598436.8828619645,
+        597800.0956480154,
+        592557.8291999461,
+        604640.3730066773
+      ],
+      "meanOpsPerSec": 596898.1241069494,
+      "minOpsPerSec": 591055.4398181441,
+      "maxOpsPerSec": 604640.3730066773,
+      "meanNsPerOp": 1675.436666666667,
+      "failed": false
+    },
+    {
+      "scenarioId": "validation/body",
+      "group": "validation",
+      "description": "POST with JSON body parsing + real schema validation, echoing the body",
+      "contestant": "elysia",
+      "iterations": 300000,
+      "warmup": 50000,
+      "rounds": [
+        555405.6988697678,
+        597595.5146871052,
+        571377.7460176399,
+        578973.6456986212,
+        592273.3207126469
+      ],
+      "meanOpsPerSec": 579125.1851971562,
+      "minOpsPerSec": 555405.6988697678,
+      "maxOpsPerSec": 597595.5146871052,
+      "meanNsPerOp": 1727.9236,
+      "failed": false
+    },
+    {
+      "scenarioId": "validation/body",
+      "group": "validation",
+      "description": "POST with JSON body parsing + real schema validation, echoing the body",
+      "contestant": "elysia2",
+      "iterations": 300000,
+      "warmup": 50000,
+      "rounds": [
+        568296.7691192082,
+        578850.5378968623,
+        592176.9866995076,
+        574007.9993754794,
+        592113.5215833273
+      ],
+      "meanOpsPerSec": 581089.162934877,
+      "minOpsPerSec": 568296.7691192082,
+      "maxOpsPerSec": 592176.9866995076,
+      "meanNsPerOp": 1721.3782666666666,
+      "failed": false
+    },
+    {
+      "scenarioId": "validation/body",
+      "group": "validation",
+      "description": "POST with JSON body parsing + real schema validation, echoing the body",
+      "contestant": "hono",
+      "iterations": 300000,
+      "warmup": 50000,
+      "rounds": [
+        375319.11507759476,
+        381748.2108415728,
+        380471.6580320738,
+        367004.3963456637,
+        365508.7876231903
+      ],
+      "meanOpsPerSec": 374010.4335840191,
+      "minOpsPerSec": 365508.7876231903,
+      "maxOpsPerSec": 381748.2108415728,
+      "meanNsPerOp": 2674.5837999999994,
+      "failed": false
+    },
+    {
+      "scenarioId": "validation/body",
+      "group": "validation",
+      "description": "POST with JSON body parsing + real schema validation, echoing the body",
+      "contestant": "hono5",
+      "iterations": 300000,
+      "warmup": 50000,
+      "rounds": [
+        396573.9710260413,
+        406566.3170648079,
+        381453.7201274055,
+        392169.3711537988,
+        396330.7697338045
+      ],
+      "meanOpsPerSec": 394618.82982117165,
+      "minOpsPerSec": 381453.7201274055,
+      "maxOpsPerSec": 406566.3170648079,
+      "meanNsPerOp": 2535.166933333334,
+      "failed": false
+    },
+    {
+      "scenarioId": "request/query",
+      "group": "request",
+      "description": "GET reading two query string values through each framework query API",
+      "contestant": "burger",
+      "iterations": 300000,
+      "warmup": 50000,
+      "rounds": [
+        1521271.1741931557,
+        1589195.167999118,
+        1640550.9188725695,
+        1502057.0671534669,
+        1590255.7608340138
+      ],
+      "meanOpsPerSec": 1568666.0178104648,
+      "minOpsPerSec": 1502057.0671534669,
+      "maxOpsPerSec": 1640550.9188725695,
+      "meanNsPerOp": 638.1458,
+      "failed": false
+    },
+    {
+      "scenarioId": "request/query",
+      "group": "request",
+      "description": "GET reading two query string values through each framework query API",
+      "contestant": "elysia",
+      "iterations": 300000,
+      "warmup": 50000,
+      "rounds": [
+        1833515.5644080406,
+        1859732.756402905,
+        1888553.9153814528,
+        1893799.5110209663,
+        1858723.3916001818
+      ],
+      "meanOpsPerSec": 1866865.0277627097,
+      "minOpsPerSec": 1833515.5644080406,
+      "maxOpsPerSec": 1893799.5110209663,
+      "meanNsPerOp": 535.7320666666667,
+      "failed": false
+    },
+    {
+      "scenarioId": "request/query",
+      "group": "request",
+      "description": "GET reading two query string values through each framework query API",
+      "contestant": "elysia2",
+      "iterations": 300000,
+      "warmup": 50000,
+      "rounds": [
+        1684154.7423832696,
+        1784512.9261193806,
+        1683215.4801961288,
+        1569659.1171295324,
+        1795892.0764642966
+      ],
+      "meanOpsPerSec": 1703486.8684585218,
+      "minOpsPerSec": 1569659.1171295324,
+      "maxOpsPerSec": 1795892.0764642966,
+      "meanNsPerOp": 588.4309999999999,
+      "failed": false
+    },
+    {
+      "scenarioId": "request/query",
+      "group": "request",
+      "description": "GET reading two query string values through each framework query API",
+      "contestant": "hono",
+      "iterations": 300000,
+      "warmup": 50000,
+      "rounds": [
+        853099.8948696564,
+        938157.0030762166,
+        943298.6335690427,
+        949941.5627615307,
+        947164.9301450078
+      ],
+      "meanOpsPerSec": 926332.4048842909,
+      "minOpsPerSec": 853099.8948696564,
+      "maxOpsPerSec": 949941.5627615307,
+      "meanNsPerOp": 1081.3407333333334,
+      "failed": false
+    },
+    {
+      "scenarioId": "request/query",
+      "group": "request",
+      "description": "GET reading two query string values through each framework query API",
+      "contestant": "hono5",
+      "iterations": 300000,
+      "warmup": 50000,
+      "rounds": [
+        1028865.8605845605,
+        983407.296488777,
+        963794.1104469502,
+        1018045.1903473022,
+        1030374.7610389196
+      ],
+      "meanOpsPerSec": 1004897.443781302,
+      "minOpsPerSec": 963794.1104469502,
+      "maxOpsPerSec": 1030374.7610389196,
+      "meanNsPerOp": 995.8356000000001,
+      "failed": false
+    },
+    {
+      "scenarioId": "hooks/auth",
+      "group": "hooks",
+      "description": "GET guarded by a before-handler hook that checks the Authorization header",
+      "contestant": "burger",
+      "iterations": 300000,
+      "warmup": 50000,
+      "rounds": [
+        1663536.4455882178,
+        1730023.9896659905,
+        1657378.8994672634,
+        1698060.023025694,
+        1682521.6288155382
+      ],
+      "meanOpsPerSec": 1686304.1973125408,
+      "minOpsPerSec": 1657378.8994672634,
+      "maxOpsPerSec": 1730023.9896659905,
+      "meanNsPerOp": 593.1542666666667,
+      "failed": false
+    },
+    {
+      "scenarioId": "hooks/auth",
+      "group": "hooks",
+      "description": "GET guarded by a before-handler hook that checks the Authorization header",
+      "contestant": "elysia",
+      "iterations": 300000,
+      "warmup": 50000,
+      "rounds": [
+        1805099.76786417,
+        1752713.2000336526,
+        1863864.574085199,
+        1837013.994984952,
+        1850023.526132508
+      ],
+      "meanOpsPerSec": 1821743.0126200963,
+      "minOpsPerSec": 1752713.2000336526,
+      "maxOpsPerSec": 1863864.574085199,
+      "meanNsPerOp": 549.189,
+      "failed": false
+    },
+    {
+      "scenarioId": "hooks/auth",
+      "group": "hooks",
+      "description": "GET guarded by a before-handler hook that checks the Authorization header",
+      "contestant": "elysia2",
+      "iterations": 300000,
+      "warmup": 50000,
+      "rounds": [
+        1824864.138864861,
+        1915812.799545313,
+        1860262.0737209457,
+        1775982.325423897,
+        1897492.400542936
+      ],
+      "meanOpsPerSec": 1854882.7476195905,
+      "minOpsPerSec": 1775982.325423897,
+      "maxOpsPerSec": 1915812.799545313,
+      "meanNsPerOp": 539.5192666666669,
+      "failed": false
+    },
+    {
+      "scenarioId": "hooks/auth",
+      "group": "hooks",
+      "description": "GET guarded by a before-handler hook that checks the Authorization header",
+      "contestant": "hono",
+      "iterations": 300000,
+      "warmup": 50000,
+      "rounds": [
+        838163.01488354,
+        821865.1187841656,
+        841146.6511147995,
+        852998.2604522145,
+        840307.4180658249
+      ],
+      "meanOpsPerSec": 838896.0926601089,
+      "minOpsPerSec": 821865.1187841656,
+      "maxOpsPerSec": 852998.2604522145,
+      "meanNsPerOp": 1192.2118666666668,
+      "failed": false
+    },
+    {
+      "scenarioId": "hooks/auth",
+      "group": "hooks",
+      "description": "GET guarded by a before-handler hook that checks the Authorization header",
+      "contestant": "hono5",
+      "iterations": 300000,
+      "warmup": 50000,
+      "rounds": [
+        795070.3518000791,
+        823508.1943182874,
+        817636.0832615175,
+        780194.705390677,
+        817619.3703840278
+      ],
+      "meanOpsPerSec": 806805.7410309177,
+      "minOpsPerSec": 780194.705390677,
+      "maxOpsPerSec": 823508.1943182874,
+      "meanNsPerOp": 1239.9799333333335,
+      "failed": false
+    },
+    {
+      "scenarioId": "errors/not-found",
+      "group": "errors",
+      "description": "Request to an unregistered path on a single-route app (404)",
+      "contestant": "burger",
+      "iterations": 300000,
+      "warmup": 50000,
+      "rounds": [
+        2321329.2240647557,
+        2512859.5587921184,
+        2545822.686844291,
+        2560703.613067441,
+        2541952.8128826167
+      ],
+      "meanOpsPerSec": 2496533.5791302444,
+      "minOpsPerSec": 2321329.2240647557,
+      "maxOpsPerSec": 2560703.613067441,
+      "meanNsPerOp": 401.0914,
+      "failed": false
+    },
+    {
+      "scenarioId": "errors/not-found",
+      "group": "errors",
+      "description": "Request to an unregistered path on a single-route app (404)",
+      "contestant": "elysia",
+      "iterations": 300000,
+      "warmup": 50000,
+      "rounds": [
+        3848388.871998739,
+        4363464.998465517,
+        4338488.904314627,
+        4296787.721499409,
+        4184824.1536890636
+      ],
+      "meanOpsPerSec": 4206390.929993471,
+      "minOpsPerSec": 3848388.871998739,
+      "maxOpsPerSec": 4363464.998465517,
+      "meanNsPerOp": 238.24206666666663,
+      "failed": false
+    },
+    {
+      "scenarioId": "errors/not-found",
+      "group": "errors",
+      "description": "Request to an unregistered path on a single-route app (404)",
+      "contestant": "elysia2",
+      "iterations": 300000,
+      "warmup": 50000,
+      "rounds": [
+        2370209.3131844476,
+        2557394.3220731267,
+        2608514.190317196,
+        2620760.265081165,
+        2607999.4297174574
+      ],
+      "meanOpsPerSec": 2552975.5040746783,
+      "minOpsPerSec": 2370209.3131844476,
+      "maxOpsPerSec": 2620760.265081165,
+      "meanNsPerOp": 392.25819999999993,
+      "failed": false
+    },
+    {
+      "scenarioId": "errors/not-found",
+      "group": "errors",
+      "description": "Request to an unregistered path on a single-route app (404)",
+      "contestant": "hono",
+      "iterations": 300000,
+      "warmup": 50000,
+      "rounds": [
+        1076615.5513527677,
+        1102759.5454866257,
+        1136527.657968821,
+        1123382.1892247426,
+        1114956.472099329
+      ],
+      "meanOpsPerSec": 1110848.2832264572,
+      "minOpsPerSec": 1076615.5513527677,
+      "maxOpsPerSec": 1136527.657968821,
+      "meanNsPerOp": 900.5181333333333,
+      "failed": false
+    },
+    {
+      "scenarioId": "errors/not-found",
+      "group": "errors",
+      "description": "Request to an unregistered path on a single-route app (404)",
+      "contestant": "hono5",
+      "iterations": 300000,
+      "warmup": 50000,
+      "rounds": [
+        1200739.6556278667,
+        1254484.2585224435,
+        1250265.6814573093,
+        1241243.030420384,
+        1227449.2009919425
+      ],
+      "meanOpsPerSec": 1234836.365403989,
+      "minOpsPerSec": 1200739.6556278667,
+      "maxOpsPerSec": 1254484.2585224435,
+      "meanNsPerOp": 810.0264000000001,
+      "failed": false
+    },
+    {
+      "scenarioId": "response/text",
+      "group": "response",
+      "description": "GET returning a plain-text body",
+      "contestant": "burger",
+      "iterations": 300000,
+      "warmup": 50000,
+      "rounds": [
+        1821177.3790343632,
+        1896917.6984318183,
+        1873413.4529820061,
+        1753217.1534766294,
+        1796750.3972315677
+      ],
+      "meanOpsPerSec": 1828295.2162312767,
+      "minOpsPerSec": 1753217.1534766294,
+      "maxOpsPerSec": 1896917.6984318183,
+      "meanNsPerOp": 547.3983333333333,
+      "failed": false
+    },
+    {
+      "scenarioId": "response/text",
+      "group": "response",
+      "description": "GET returning a plain-text body",
+      "contestant": "elysia",
+      "iterations": 300000,
+      "warmup": 50000,
+      "rounds": [
+        1810351.2262414033,
+        2060670.2536066878,
+        2127796.9003673275,
+        2122870.318805587,
+        2165331.739649172
+      ],
+      "meanOpsPerSec": 2057404.0877340354,
+      "minOpsPerSec": 1810351.2262414033,
+      "maxOpsPerSec": 2165331.739649172,
+      "meanNsPerOp": 488.10220000000015,
+      "failed": false
+    },
+    {
+      "scenarioId": "response/text",
+      "group": "response",
+      "description": "GET returning a plain-text body",
+      "contestant": "elysia2",
+      "iterations": 300000,
+      "warmup": 50000,
+      "rounds": [
+        1657492.4459781775,
+        1523293.4416631928,
+        1742953.8186956204,
+        1739779.952631591,
+        1778868.8173190674
+      ],
+      "meanOpsPerSec": 1688477.69525753,
+      "minOpsPerSec": 1523293.4416631928,
+      "maxOpsPerSec": 1778868.8173190674,
+      "meanNsPerOp": 594.0944666666667,
+      "failed": false
+    },
+    {
+      "scenarioId": "response/text",
+      "group": "response",
+      "description": "GET returning a plain-text body",
+      "contestant": "hono",
+      "iterations": 300000,
+      "warmup": 50000,
+      "rounds": [
+        1314412.799226074,
+        1376441.0190435203,
+        1342235.6366245996,
+        1366000.1648306868,
+        1348531.5839582286
+      ],
+      "meanOpsPerSec": 1349524.240736622,
+      "minOpsPerSec": 1314412.799226074,
+      "maxOpsPerSec": 1376441.0190435203,
+      "meanNsPerOp": 741.1889333333331,
+      "failed": false
+    },
+    {
+      "scenarioId": "response/text",
+      "group": "response",
+      "description": "GET returning a plain-text body",
+      "contestant": "hono5",
+      "iterations": 300000,
+      "warmup": 50000,
+      "rounds": [
+        1512697.5835160338,
+        1545638.8511781634,
+        1480026.3050008605,
+        1437434.9261230319,
+        1486152.0353347515
+      ],
+      "meanOpsPerSec": 1492389.9402305682,
+      "minOpsPerSec": 1437434.9261230319,
+      "maxOpsPerSec": 1545638.8511781634,
+      "meanNsPerOp": 670.4556666666666,
+      "failed": false
+    }
+  ]
+}

@@ -8,6 +8,7 @@ import {
   type BattleScenario,
   type ContestantName,
 } from './types';
+import { pinProcess, type PinPlan } from '../src/affinity';
 
 const BASE_PORT = 5300;
 const PORT_RANGE = 100;
@@ -17,6 +18,10 @@ export interface BattleRunOptions {
   profile: string;
   runs: number;
   seed: number;
+  /** Contestants to run. Defaults to all of them. */
+  targets?: ContestantName[];
+  /** Server/load-generator CPU split. Unpinned when absent. */
+  pin?: PinPlan;
 }
 
 /** One measured result for a single contestant of a battle scenario. */
@@ -38,6 +43,8 @@ export interface BattleOutcome {
   results: BattleResult[];
   seed: number;
   runs: number;
+  /** CPU split label when pinned. */
+  pin?: string;
 }
 
 /** Deterministic PRNG (mulberry32) so `--seed N` reproduces the run order. */
@@ -179,13 +186,18 @@ export async function runBattle(
   let portOffset = 0;
 
   console.log(`Seed: ${options.seed} · runs: ${options.runs}`);
+  if (options.pin) {
+    // Children inherit this mask: every bombardier run starts on the client CPUs.
+    await pinProcess(process.pid, options.pin.client);
+    console.log(`CPU pinning: ${options.pin.label}`);
+  }
 
   for (let run = 0; run < options.runs; run++) {
     for (const scenario of scenarios) {
       console.log(`\n▶ ${scenario.id}${options.runs > 1 ? ` (run ${run + 1}/${options.runs})` : ''}`);
       console.log(`  ${scenario.description}`);
 
-      const order = shuffled(CONTESTANT_ORDER, rand);
+      const order = shuffled(options.targets ?? CONTESTANT_ORDER, rand);
       for (const name of order) {
         if (!scenario.contestants[name]) continue;
         const label = CONTESTANT_LABEL[name];
@@ -221,6 +233,7 @@ export async function runBattle(
             continue;
           }
           const startupMs = performance.now() - startedAt;
+          if (options.pin) await pinProcess(child.pid, options.pin.server);
           const url = `http://localhost:${port}${scenario.target.path}`;
 
           const failure =
@@ -277,7 +290,7 @@ export async function runBattle(
     }
   }
 
-  return { results, seed: options.seed, runs: options.runs };
+  return { results, seed: options.seed, runs: options.runs, pin: options.pin?.label };
 }
 
 export type { ReportMeta };
