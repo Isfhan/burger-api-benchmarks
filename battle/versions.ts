@@ -24,11 +24,16 @@ async function readVersion(pkg: string): Promise<string> {
   }
 }
 
-/** Hyper ships as copied source, so its version comes from its CLI's lock file. */
+/**
+ * Hyper ships as copied source, so its version comes from its CLI's lock file.
+ * Its registry can change the code without a new version, so the copy date is
+ * part of the label.
+ */
 async function readHyperVersion(): Promise<string> {
   try {
     const lock = await Bun.file('battle/vendor/hyper/hyper.lock.json').json();
-    return lock.components.core.version ?? 'unknown';
+    const { version, installedAt } = lock.components.core;
+    return `${version} (copied ${installedAt.slice(0, 10)})`;
   } catch {
     return 'unknown';
   }

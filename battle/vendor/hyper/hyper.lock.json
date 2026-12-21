@@ -4,7 +4,7 @@
   "components": {
     "core": {
       "version": "1.0.0",
-      "installedAt": "2026-12-21T23:12:08.237Z",
+      "installedAt": "2026-12-21T23:39:37.747Z",
       "alias": "@hyper",
       "files": [
         {
@@ -13,7 +13,7 @@
         },
         {
           "path": "src/hyper/core/app.ts",
-          "sha256": "0bc0e1b8cb894bce8c8a5c3c0eaf7a4dd279ae8db741eaf371f65dd1d587acc0"
+          "sha256": "701f5809229cbd82f6e7987c95761fee22ab5400e7c88393654243ab6b96cc28"
         },
         {
           "path": "src/hyper/core/decorate.ts",
@@ -73,7 +73,7 @@
         },
         {
           "path": "src/hyper/core/response.ts",
-          "sha256": "743e956fbae862884fa4657f3a5a3971ca2cb209a230643daa6fda12d56f00ee"
+          "sha256": "55f54175d3b56083aeacfa7fcbf7ac1e3e1e86d301334a001310fea4d084a022"
         },
         {
           "path": "src/hyper/core/route.ts",
