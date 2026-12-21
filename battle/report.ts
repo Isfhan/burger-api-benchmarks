@@ -245,7 +245,7 @@ export function renderBattleReport(
 _Generated ${meta.date} · profile \`${meta.profile}\` · ${runsLabel} · seed ${outcome.seed} · Bun ${meta.bunVersion}_
 
 **Environment:** ${meta.os}/${meta.arch} · ${meta.cpu} (${meta.cores} cores) · ${meta.memory}
-**Frameworks:** BurgerAPI ${meta.burgerApiVersion} (${meta.burgerApiCommit}, ${meta.burgerApiDirty ? 'dirty' : 'clean'}) · Elysia ${versions.elysia} · Elysia 2 ${versions.elysia2} · Hono ${versions.hono} · Hono 5 ${versions.hono5} · Express ${versions.express}
+**Frameworks:** BurgerAPI ${meta.burgerApiVersion} (${meta.burgerApiCommit}, ${meta.burgerApiDirty ? 'dirty' : 'clean'}) · Elysia ${versions.elysia} · Elysia 2 ${versions.elysia2} · Hono ${versions.hono} · Hono 5 ${versions.hono5} · Hyper ${versions.hyper} · Express ${versions.express}
 **Validators:** ${CONTESTANT_ORDER.map((c) => `${CONTESTANT_LABEL[c]} — ${CONTESTANT_VALIDATOR[c]}`).join('; ')}
 **Correctness gate:** each contestant was probed once before warm-up; status, content-type and body had to match the expected response. A \`FAIL\` cell was not measured.
 **Runtime note:** all frameworks were run on Bun. Express is Node-based and ran
@@ -292,6 +292,9 @@ settings (connections, duration, warm-up) were applied to every contestant.
 > its column as "Express-on-Bun", never as native Node.
 > Elysia 2 (\`elysia2\`) is a release candidate, reported alongside the stable
 > Elysia 1 line. Hono 5 (\`hono5\`) and Hono 4 are both stable.
+> Hyper sends six security headers, checks for method overrides and arms a
+> handler timeout by default. "Hyper (minimal)" is the same version with its
+> \`MINIMAL_SECURITY\` preset, which turns those off.
 `;
 }
 

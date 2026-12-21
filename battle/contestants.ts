@@ -3,6 +3,7 @@ import { createApp as elysiaApp } from './challengers/elysia';
 import { createApp as elysia2App } from './challengers/elysia2';
 import { createApp as honoApp } from './challengers/hono';
 import { createApp as hono5App } from './challengers/hono5';
+import { createApp as hyperApp } from './challengers/hyper';
 import { createApp as expressApp } from './challengers/express';
 import type { BattleContestants, BattleRouteSpec } from './types';
 
@@ -17,6 +18,8 @@ export function contestantsFor(spec: BattleRouteSpec): BattleContestants {
     elysia2: () => elysia2App(spec),
     hono: () => honoApp(spec),
     hono5: () => hono5App(spec),
+    hyper: () => hyperApp(spec),
+    hyperMin: () => hyperApp(spec, true),
     express: () => expressApp(spec),
   };
 }
