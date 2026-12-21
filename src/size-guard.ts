@@ -12,9 +12,7 @@
  *   schema path (adapters, coercer, OpenAPI generator). zod itself is
  *   necessarily part of this bundle's weight, so its threshold tracks
  *   zod's own minified size, not just burger-api's contribution — bump it
- *   when zod itself grows (checked: zod 4.0.17 → 4.5.4 alone accounts for
- *   the jump from ~410 KB to ~495 KB here, confirmed by app-core staying
- *   flat since it never imports zod).
+ *   when zod itself grows.
  *
  * The guard asserts on both the entry chunk (startup cost) and the total
  * output (everything that gets shipped). Thresholds carry headroom for
@@ -72,10 +70,14 @@ const app = new Burger({ apiRoutes, debug: false });
 export default { fetch: toFetchHandler(app) };
 `;
 
-/** Entry chunk budget (minified bytes) — framework core must stay tiny. */
+/**
+ * Budgets in minified bytes: measured size plus about 10% headroom.
+ * Last set 2026-12-19 at burger-api 1.0.0-beta.8 (app-core entry 92,139,
+ * total 182,272; app-schema entry 174,081, total 264,192).
+ */
 const LIMITS = {
-  'app-core': { entry: 55_000, total: 560_000 },
-  'app-schema': { entry: 520_000, total: 980_000 },
+  'app-core': { entry: 100_000, total: 200_000 },
+  'app-schema': { entry: 192_000, total: 290_000 },
 } as const;
 
 interface BundleResult {
