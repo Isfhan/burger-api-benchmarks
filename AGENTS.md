@@ -155,7 +155,7 @@ After changes:
 ## Rule 10 — Battle Module (Cross-Framework Comparison)
 
 The `battle/` directory is an **isolated, opt-in** comparison of BurgerAPI
-against other frameworks (Elysia 1.4.x, Elysia 2 RC, Hono 4, Hono 5 RC, Express). It is
+against other frameworks (Elysia 1.4.x, Elysia 2 RC, Hono 4, Hono 5 RC, Hyper, Express). It is
 separate from the core BurgerAPI-only suite and must not change it.
 
 - The core suite (`scenarios/`, `src/runner.ts`, `src/report.ts`,
@@ -190,7 +190,11 @@ separate from the core BurgerAPI-only suite and must not change it.
   header. Bump versions in `package.json` (`elysia` 1.x, `elysia2` =
   `npm:elysia@<2.x>`, `hono`, `hono5` = `npm:hono@<5.x>`, `express`) then
   `bun install`; never hardcode a
-  version into battle code.
+  version into battle code. Hyper is not on npm: its source is vendored,
+  unmodified, in `battle/vendor/hyper` and its version comes from the lock file
+  there. Never edit vendored files.
+- **Bind address:** contestants must use Bun's default address. `0.0.0.0` alone
+  costs about 20% on Windows.
 - **Fairness rule:** all contestants run on Bun. Express is Node-based and runs
   under Bun's Node compatibility; the report must always foot-note this so the
   Express column is read as "Express-on-Bun", never as native Node. The report

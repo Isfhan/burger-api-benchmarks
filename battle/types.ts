@@ -23,6 +23,8 @@ export interface BattleContestants {
   elysia2?: () => FrameworkApp;
   hono: () => FrameworkApp;
   hono5?: () => FrameworkApp;
+  hyper?: () => FrameworkApp;
+  hyperMin?: () => FrameworkApp;
   express: () => FrameworkApp;
 }
 
@@ -51,6 +53,8 @@ export const CONTESTANT_ORDER: ContestantName[] = [
   'elysia2',
   'hono',
   'hono5',
+  'hyper',
+  'hyperMin',
   'express',
 ];
 
@@ -60,6 +64,8 @@ export const CONTESTANT_LABEL: Record<ContestantName, string> = {
   elysia2: 'Elysia 2',
   hono: 'Hono',
   hono5: 'Hono 5',
+  hyper: 'Hyper',
+  hyperMin: 'Hyper (minimal)',
   express: 'Express',
 };
 
@@ -70,6 +76,8 @@ export const CONTESTANT_VALIDATOR: Record<ContestantName, string> = {
   elysia2: 'TypeBox `t.Object({ name: t.String(), age: t.Number() })`',
   hono: '`@hono/zod-validator` with Zod',
   hono5: '`hono/validator` with Zod `safeParse`',
+  hyper: 'Zod `{ body: z.object(...) }`',
+  hyperMin: 'Zod `{ body: z.object(...) }`',
   express: 'Zod `safeParse` in the handler',
 };
 

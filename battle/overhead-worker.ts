@@ -36,6 +36,12 @@ async function loadFactory(
       return (await import('./challengers/hono')).createHandler;
     case 'hono5':
       return (await import('./challengers/hono5')).createHandler;
+    case 'hyper':
+      return (await import('./challengers/hyper')).createHandler;
+    case 'hyperMin': {
+      const { createHandler } = await import('./challengers/hyper');
+      return (spec) => createHandler(spec, true);
+    }
     default:
       return undefined;
   }

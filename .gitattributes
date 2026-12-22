@@ -1,0 +1,2 @@
+# Third-party source: keep bytes identical to the checksums in hyper.lock.json
+battle/vendor/** -text

@@ -15,7 +15,7 @@
 <p align="center">
   <img alt="Bun" src="https://img.shields.io/badge/runtime-Bun%20%E2%89%A5%201.4.4-f9f1e1" />
   <img alt="Load generator" src="https://img.shields.io/badge/load-Bombardier-ff9f1c" />
-  <img alt="Contestants" src="https://img.shields.io/badge/contestants-BurgerAPI%20·%20Elysia%201%2F2%20·%20Hono%204%2F5%20·%20Express-555" />
+  <img alt="Contestants" src="https://img.shields.io/badge/contestants-BurgerAPI%20·%20Elysia%201%2F2%20·%20Hono%204%2F5%20·%20Hyper%20·%20Express-555" />
 </p>
 
 ---
@@ -82,7 +82,13 @@ Measured on 2026-12-19 on Windows, Intel Core i5-14400F, Bun 1.4.5, BurgerAPI 1.
   for the same cores. This halves run-to-run noise. Windows and Linux only;
   `--no-pin` turns it off.
 - **Real validators.** BurgerAPI uses a Zod route schema, Elysia uses TypeBox,
-  Hono uses Zod through its validator, Express uses Zod `safeParse`.
+  Hono uses Zod through its validator, Hyper uses a Zod route schema, Express
+  uses Zod `safeParse`.
+- **Defaults and bare mode.** Hyper adds security headers and request checks by
+  default, which costs throughput. It runs twice: with its defaults, and with
+  its `MINIMAL_SECURITY` preset, which does about the same work as the others.
+- **Same bind address.** Every server uses Bun's default address. On Windows,
+  binding `0.0.0.0` alone costs about 20%.
 - **Honest caveats.** Everything runs on Bun. Express runs through Bun's Node
   compatibility layer, so its column is "Express on Bun", and the report says so.
 - **Versions in every report.** Installed versions are read from `node_modules`
@@ -98,9 +104,12 @@ Measured on 2026-12-19 on Windows, Intel Core i5-14400F, Bun 1.4.5, BurgerAPI 1.
 | Elysia 2 | `elysia2` → `npm:elysia@2.0.0-rc.9` | 2.0.0-rc.9 |
 | Hono | `hono` | 4.13.27 |
 | Hono 5 | `hono5` → `npm:hono@5.0.3` | 5.0.3 |
+| Hyper | vendored in `battle/vendor/hyper` | 1.0.0 |
+| Hyper (minimal) | same, with `MINIMAL_SECURITY` | 1.0.0 |
 | Express | `express` | 5.3.0 |
 
-To bump a version, edit `package.json` and run `bun install`.
+To bump a version, edit `package.json` and run `bun install`. Hyper is not an npm
+package; see [battle/vendor/hyper](battle/vendor/hyper/README.md).
 
 ## Run it yourself
 
@@ -168,7 +177,8 @@ bun run overhead --iterations 100000 --warmup 20000 --rounds 3
 ```
 
 It measures BurgerAPI `fetchHandler()` (the portable path used on Cloudflare
-Workers, Deno, Vercel and Node), Elysia `app.handle()` and Hono `app.fetch()`.
+Workers, Deno, Vercel and Node), Elysia `app.handle()`, and Hono and Hyper
+`fetch()`.
 Express is not fetch-based and is skipped. On Bun, BurgerAPI's `serve()` uses
 Bun's native routes and does not go through this handler, so the battle is the
 better measure of that path.
@@ -225,6 +235,7 @@ Pass a report folder to pick a specific battle:
 battle/        cross-framework battle and overhead tools
   challengers/   one app per framework, same route shape
   scenarios/     battle scenarios
+  vendor/        third-party source that is not on npm (Hyper)
 configs/       benchmark profiles
 scenarios/     core suite scenarios (BurgerAPI only)
 src/           runner, Bombardier engine, reporters, system info
