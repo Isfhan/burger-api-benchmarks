@@ -73,7 +73,8 @@ Measured on 2026-12-19 on Windows, Intel Core i5-14400F, Bun 1.4.5, BurgerAPI 1.
   must also reject a bad body with a 4xx. A wrong answer shows as `FAIL` and is
   never measured.
 - **Fresh process per contestant.** Each server (and each overhead run) starts in
-  its own process, so JIT state never leaks between frameworks.
+  its own process and loads only its own framework, so neither JIT state nor
+  startup time and memory leak between frameworks.
 - **Shuffled order.** Contestants run in a seeded random order per scenario. The
   seed is printed, so `--seed` reproduces a run. `--runs N` repeats everything
   and reports the mean plus the min to max spread.
@@ -146,6 +147,7 @@ bun run battle --runs 3         # repeat and report means
 bun run battle --seed 42        # reproduce a contestant order
 bun run battle --target burger,elysia2   # some contestants only
 bun run battle --no-pin         # let server and bombardier share CPUs
+bun run battle --aot            # also run every framework compiled
 bun run readme                  # show the newest full battle in this README
 ```
 
@@ -174,6 +176,7 @@ bun run overhead                        # every scenario, 5 rounds of 300k calls
 bun run overhead routing/param          # one scenario
 bun run overhead --target burger,hono   # some contestants only
 bun run overhead --iterations 100000 --warmup 20000 --rounds 3
+bun run overhead --aot                  # also run every framework compiled
 ```
 
 It measures BurgerAPI `fetchHandler()` (the portable path used on Cloudflare
@@ -182,6 +185,19 @@ Workers, Deno, Vercel and Node), Elysia `app.handle()`, and Hono and Hyper
 Express is not fetch-based and is skipped. On Bun, BurgerAPI's `serve()` uses
 Bun's native routes and does not go through this handler, so the battle is the
 better measure of that path.
+
+### Normal vs compiled
+
+`--aot` works with both tools (Bun 1.5 or newer). It runs each framework twice:
+normally (`bun file.ts`) and as an executable made by `bun compile`, which turns
+the code into machine code ahead of time. The report then starts with a
+"Normal vs compiled" table.
+
+- Each executable contains one framework and is compiled again on every run.
+- Each executable is started once before measuring, because the first start of
+  a new file is slow (disk cache, virus scan).
+- A framework that does not compile shows as `FAIL`; the others still run.
+- The results table in this README shows normal runs only.
 
 ### Core suite
 

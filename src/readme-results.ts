@@ -19,6 +19,8 @@ const END = '<!-- RESULTS:END -->';
 
 interface BattleRow {
   scenarioId: string;
+  /** Missing in reports made before compiled builds existed. */
+  build?: 'jit' | 'aot';
   contestant: ContestantName;
   failed: boolean;
   metrics?: { requestsPerSec: number };
@@ -32,6 +34,7 @@ interface BattleJson {
 }
 interface OverheadRow {
   scenarioId: string;
+  build?: 'jit' | 'aot';
   contestant: ContestantName;
   meanNsPerOp?: number;
   failed?: boolean;
@@ -84,7 +87,7 @@ async function overheadBlock(commit: unknown): Promise<string> {
   if (json.meta.burgerApiCommit !== commit) return '';
   const byC = new Map<ContestantName, number[]>();
   for (const r of json.results) {
-    if (r.failed || r.meanNsPerOp === undefined) continue;
+    if (r.build === 'aot' || r.failed || r.meanNsPerOp === undefined) continue;
     (byC.get(r.contestant) ?? byC.set(r.contestant, []).get(r.contestant)!).push(r.meanNsPerOp);
   }
   const rows = [...byC]
@@ -104,6 +107,8 @@ async function overheadBlock(commit: unknown): Promise<string> {
 
 const dir = await pickBattle(process.argv[2]);
 const json = await readJson<BattleJson>(`${dir}/summary.json`);
+// The README table shows normal runs only.
+json.results = json.results.filter((r) => r.build !== 'aot');
 const mean = battleMeans(json.results);
 const present = CONTESTANT_ORDER.filter((c) => json.results.some((r) => r.contestant === c));
 const scenarios = battleScenarios.map((s) => s.id).filter((id) => json.results.some((r) => r.scenarioId === id));
