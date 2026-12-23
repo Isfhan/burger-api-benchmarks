@@ -1,8 +1,10 @@
 import type { ReportMeta } from '../src/types';
 import type { FrameworkVersions } from './versions';
+import { renderComparisonRows } from './comparison';
 import {
   CONTESTANT_LABEL,
   CONTESTANT_ORDER,
+  type BuildMode,
   type ContestantName,
 } from './types';
 
@@ -12,6 +14,7 @@ export interface OverheadResult {
   group: string;
   description: string;
   contestant: ContestantName;
+  build: BuildMode;
   iterations: number;
   warmup: number;
   /** ops/s per round, in round order. */
@@ -51,13 +54,8 @@ function renderTable(header: string[], rows: string[][]): string {
   ].join('\n');
 }
 
-/** Renders the overhead report (per-scenario tables + overall mean) as Markdown. */
-export function renderOverheadReport(
-  meta: ReportMeta,
-  config: OverheadConfig,
-  results: OverheadResult[],
-  versions: FrameworkVersions,
-): string {
+/** The per-scenario tables and the overall mean for one build mode. */
+function renderTables(config: OverheadConfig, results: OverheadResult[]): string {
   const scenarioOrder: string[] = [];
   const byScenario = new Map<string, Map<ContestantName, OverheadResult>>();
   for (const result of results) {
@@ -106,6 +104,56 @@ export function renderOverheadReport(
     ]);
   }
 
+  return `## Per scenario
+
+${scenarioTables}
+
+## Overall mean (mean of the per-scenario means)
+
+${renderTable(['Contestant', 'Throughput', 'ns/op'], overall)}`;
+}
+
+/** Each framework run normally and compiled: one table for all, one per scenario. */
+export function renderOverheadComparison(results: OverheadResult[]): string {
+  const ids = [...new Set(results.map((r) => r.scenarioId))];
+  const value = (build: BuildMode, id: string, contestant: ContestantName) => {
+    const result = results.find(
+      (r) => r.build === build && r.scenarioId === id && r.contestant === contestant,
+    );
+    return result && !result.failed ? result.meanNsPerOp : undefined;
+  };
+  const table = (selected: string[]) => renderComparisonRows(selected, value, fmtInt);
+  if (ids.length === 1) return `**${ids[0]}**\n\n${table(ids)}`;
+  return [
+    `**Average of ${ids.length} scenarios**\n\n${table(ids)}`,
+    ...ids.map((id) => `**${id}**\n\n${table([id])}`),
+  ].join('\n\n');
+}
+
+/** Renders the overhead report (per-scenario tables + overall mean) as Markdown. */
+export function renderOverheadReport(
+  meta: ReportMeta,
+  config: OverheadConfig,
+  results: OverheadResult[],
+  versions: FrameworkVersions,
+): string {
+  const jitResults = results.filter((r) => r.build === 'jit');
+  const aotResults = results.filter((r) => r.build === 'aot');
+  const sections =
+    aotResults.length === 0
+      ? renderTables(config, jitResults)
+      : `## Normal vs compiled (ns per request, lower is better)
+
+${renderOverheadComparison(results)}
+
+# Normal (\`bun file.ts\`)
+
+${renderTables(config, jitResults)}
+
+# Compiled (\`bun compile\`)
+
+${renderTables(config, aotResults)}`;
+
   const failures = results.filter((r) => r.failed);
   const failureSection =
     failures.length === 0
@@ -113,7 +161,7 @@ export function renderOverheadReport(
       : failures
           .map(
             (r) =>
-              `- ${r.scenarioId} · ${CONTESTANT_LABEL[r.contestant]}: ${r.reason ?? 'failed'}`,
+              `- ${r.scenarioId} · ${CONTESTANT_LABEL[r.contestant]}${r.build === 'aot' ? ' (compiled)' : ''}: ${r.reason ?? 'failed'}`,
           )
           .join('\n');
 
@@ -126,13 +174,7 @@ _Generated ${meta.date} · Bun ${meta.bunVersion} · ${meta.os}/${meta.arch} · 
 **Correctness gate:** identical to the HTTP battle — each contestant's handler was probed once before warm-up; status, content-type and body had to match the expected response, and validation scenarios had to reject an invalid body with a 4xx. A \`FAIL\` cell was not measured.
 **Skipped:** Express — not fetch-based, so it has no in-process \`Request → Response\` handler to measure.
 
-## Per scenario
-
-${scenarioTables}
-
-## Overall mean (mean of the per-scenario means)
-
-${renderTable(['Contestant', 'Throughput', 'ns/op'], overall)}
+${sections}
 
 ## Failed correctness checks
 

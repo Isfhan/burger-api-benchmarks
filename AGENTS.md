@@ -170,7 +170,7 @@ separate from the core BurgerAPI-only suite and must not change it.
   `expect`; validation scenarios also require 4xx for an invalid body. A
   mismatch is a `FAIL` cell with no measurement, never a silent number.
 - **Extra metrics:** startup (spawn to ready) and post-load RSS (via the
-  `RSS` stdin side channel in `battle/server.ts`), plus Bombardier non-2xx when
+  `RSS` stdin side channel in `battle/serve.ts`), plus Bombardier non-2xx when
   non-zero (expected 404s excluded).
 - **Noise control:** contestant order is shuffled per scenario (seeded
   Fisher-Yates; `--seed N`), and `--runs N` repeats the selection and reports
@@ -186,6 +186,15 @@ separate from the core BurgerAPI-only suite and must not change it.
   `--iterations N`, `--warmup N`, `--rounds N` are supported. Express is
   skipped (not fetch-based) and the report must always footnote that
   BurgerAPI's Bun `serve()` native-route path is not what is measured here.
+- **One framework per process:** `battle/contestants.ts` loads a single
+  challenger by name. Never import challengers from the registry, a scenario or
+  any other shared file: every process would then load every framework, which
+  distorts startup, memory and the compiled builds.
+- **Compiled builds (`--aot`, both tools):** `battle/compile.ts` writes one small
+  entry per contestant to `.build/aot/` (gitignored) and compiles it with
+  `bun compile`. Always recompile, and start each executable once before
+  measuring. A failed compile is a `FAIL` for that contestant only. Results
+  carry `build: 'jit' | 'aot'`; the README table uses `jit` only.
 - **Versions:** read each framework's `package.json` at runtime for the report
   header. Bump versions in `package.json` (`elysia` 1.x, `elysia2` =
   `npm:elysia@<2.x>`, `hono`, `hono5` = `npm:hono@<5.x>`, `express`) then

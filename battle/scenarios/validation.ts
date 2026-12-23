@@ -1,4 +1,3 @@
-import { contestantsFor } from '../contestants';
 import type { BattleScenario, BattleRouteSpec } from '../types';
 
 const spec: BattleRouteSpec = {
@@ -13,7 +12,6 @@ export const battleValidation: BattleScenario = {
   group: 'validation',
   description: 'POST with JSON body parsing + real schema validation, echoing the body',
   spec,
-  contestants: contestantsFor(spec),
   target: {
     method: 'POST',
     path: spec.path,

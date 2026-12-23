@@ -1,4 +1,3 @@
-import { contestantsFor } from '../contestants';
 import type { BattleScenario, BattleRouteSpec } from '../types';
 
 const spec: BattleRouteSpec = {
@@ -12,7 +11,6 @@ export const battleHooksAuth: BattleScenario = {
   group: 'hooks',
   description: 'GET guarded by a before-handler hook that checks the Authorization header',
   spec,
-  contestants: contestantsFor(spec),
   target: {
     method: 'GET',
     path: spec.path,

@@ -1,4 +1,3 @@
-import { contestantsFor } from '../contestants';
 import type { BattleScenario, BattleRouteSpec } from '../types';
 
 const spec: BattleRouteSpec = {
@@ -11,7 +10,6 @@ export const battleRequestQuery: BattleScenario = {
   group: 'request',
   description: 'GET reading two query string values through each framework query API',
   spec,
-  contestants: contestantsFor(spec),
   target: { method: 'GET', path: '/bench/request/query?q=burger&page=2' },
   expect: {
     status: 200,

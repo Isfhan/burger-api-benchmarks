@@ -3,5 +3,7 @@ node_modules/
 # latest curated battle + overhead report via `git add -f` (AGENTS.md Rule 6).
 reports/
 results/
+# Compiled contestants (`--aot`).
+.build/
 *.log
 .DS_Store

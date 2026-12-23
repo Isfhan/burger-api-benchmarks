@@ -13,22 +13,6 @@ export interface BattleTarget {
 }
 
 /**
- * Contestants in a battle scenario. Each is a factory returning a fresh
- * `FrameworkApp` so the runner can start/stop them independently, and every
- * factory must implement the same route shape for a fair comparison.
- */
-export interface BattleContestants {
-  burger: () => FrameworkApp;
-  elysia: () => FrameworkApp;
-  elysia2?: () => FrameworkApp;
-  hono: () => FrameworkApp;
-  hono5?: () => FrameworkApp;
-  hyper?: () => FrameworkApp;
-  hyperMin?: () => FrameworkApp;
-  express: () => FrameworkApp;
-}
-
-/**
  * A route specification shared across all contestants so each framework
  * implements the identical behavior. This keeps comparisons about framework
  * overhead, not application logic.
@@ -44,7 +28,26 @@ export type BattleRouteSpec =
   | { kind: 'many-routes'; count: number }
   | { kind: 'text'; path: string; text: string };
 
-export type ContestantName = keyof BattleContestants;
+export type ContestantName =
+  | 'burger'
+  | 'elysia'
+  | 'elysia2'
+  | 'hono'
+  | 'hono5'
+  | 'hyper'
+  | 'hyperMin'
+  | 'express';
+
+/**
+ * How a contestant is run: `jit` is `bun file.ts`, `aot` is an executable made
+ * by `bun compile` (machine code, compiled before it starts).
+ */
+export type BuildMode = 'jit' | 'aot';
+
+export const BUILD_LABEL: Record<BuildMode, string> = {
+  jit: 'normal',
+  aot: 'compiled',
+};
 
 /** The ordered list of contestants, used for stable report columns. */
 export const CONTESTANT_ORDER: ContestantName[] = [
@@ -104,8 +107,8 @@ export interface BattleInvalidProbe {
 
 /**
  * A cross-framework comparison scenario. Unlike a core `Scenario` (which is
- * BurgerAPI-only), a `BattleScenario` declares a contestant per framework, a
- * single shared target hit on each, and the response the target must return.
+ * BurgerAPI-only), a `BattleScenario` declares one route shape that every
+ * framework implements, the target hit on each, and the response it must return.
  */
 export interface BattleScenario {
   id: string;
@@ -113,7 +116,6 @@ export interface BattleScenario {
   description: string;
   /** The shared route shape every contestant implements for this scenario. */
   spec: BattleRouteSpec;
-  contestants: BattleContestants;
   target: BattleTarget;
   expect: BattleExpectation;
   invalidProbe?: BattleInvalidProbe;
@@ -132,3 +134,10 @@ export type InProcessHandler = (
 export type InProcessHandlerFactory = (
   spec: BattleRouteSpec,
 ) => Promise<InProcessHandler>;
+
+/** What every file in `battle/challengers/` exports. */
+export interface Challenger {
+  createApp(spec: BattleRouteSpec): FrameworkApp;
+  /** Missing when the framework has no in-process handler (Express). */
+  createHandler?: InProcessHandlerFactory;
+}

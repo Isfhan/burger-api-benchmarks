@@ -1,17 +1,18 @@
 import type { ReportMeta } from '../src/types';
 import type { BattleOutcome, BattleResult } from './runner';
 import type { FrameworkVersions } from './versions';
+import { renderComparisonRows } from './comparison';
 import {
   CONTESTANT_ORDER,
   CONTESTANT_LABEL,
   CONTESTANT_VALIDATOR,
+  type BuildMode,
   type ContestantName,
 } from './types';
 
 /** Aggregated metrics for one scenario/contestant cell across all runs. */
 interface Cell {
   failed: boolean;
-  reasons: string[];
   measured: number;
   reqPerSecMean: number;
   reqPerSecMin: number;
@@ -79,7 +80,6 @@ function buildRows(results: BattleResult[]): ScenarioRow[] {
 
       cells.set(contestant, {
         failed: failures.length > 0 || measured.length === 0,
-        reasons: failures.map((r) => `run ${r.run + 1}: ${r.reason ?? 'failed'}`),
         measured: measured.length,
         reqPerSecMean: mean(reqPerSec),
         reqPerSecMin: reqPerSec.length ? Math.min(...reqPerSec) : 0,
@@ -209,54 +209,29 @@ function buildErrorsSection(results: BattleResult[]): string {
     ['Scenario', 'Contestant', 'Run', 'Non-2xx'],
     rows.map((r) => [
       r.scenarioId,
-      CONTESTANT_LABEL[r.contestant],
+      CONTESTANT_LABEL[r.contestant] + (r.build === 'aot' ? ' (compiled)' : ''),
       String(r.run + 1),
       r.metrics!.errors.toLocaleString('en-US'),
     ]),
   );
 }
 
-function buildFailuresSection(rows: ScenarioRow[]): string {
-  const lines: string[] = [];
-  for (const row of rows) {
-    for (const contestant of CONTESTANT_ORDER) {
-      const cell = row.cells.get(contestant);
-      if (!cell?.failed || cell.reasons.length === 0) continue;
-      for (const reason of cell.reasons) {
-        lines.push(`- ${row.id} · ${CONTESTANT_LABEL[contestant]}: ${reason}`);
-      }
-    }
-  }
+function buildFailuresSection(results: BattleResult[]): string {
+  const lines = results
+    .filter((r) => r.failed)
+    .map(
+      (r) =>
+        `- ${r.scenarioId} · ${CONTESTANT_LABEL[r.contestant]}${r.build === 'aot' ? ' (compiled)' : ''}: run ${r.run + 1}: ${r.reason ?? 'failed'}`,
+    );
   return lines.length ? lines.join('\n') : 'None. Every contestant passed the correctness gate.';
 }
 
-/** Renders the battle report (throughput, p99, startup, memory) as Markdown. */
-export function renderBattleReport(
-  meta: ReportMeta,
-  outcome: BattleOutcome,
-  versions: FrameworkVersions,
-): string {
-  const rows = buildRows(outcome.results);
-  const runsLabel = outcome.runs === 1 ? '1 run' : `${outcome.runs} runs`;
+/** The four metric tables and the overall average for one build mode. */
+function renderTables(rows: ScenarioRow[], runs: number): string {
   const scenarioLabel = rows.length === 1 ? '1 scenario' : `${rows.length} scenarios`;
+  return `## Throughput (requests/sec, higher is better)
 
-  return `# BurgerAPI Battle — Framework Comparison
-
-_Generated ${meta.date} · profile \`${meta.profile}\` · ${runsLabel} · seed ${outcome.seed} · Bun ${meta.bunVersion}_
-
-**Environment:** ${meta.os}/${meta.arch} · ${meta.cpu} (${meta.cores} cores) · ${meta.memory}
-**Frameworks:** BurgerAPI ${meta.burgerApiVersion} (${meta.burgerApiCommit}, ${meta.burgerApiDirty ? 'dirty' : 'clean'}) · Elysia ${versions.elysia} · Elysia 2 ${versions.elysia2} · Hono ${versions.hono} · Hono 5 ${versions.hono5} · Hyper ${versions.hyper} · Express ${versions.express}
-**Validators:** ${CONTESTANT_ORDER.map((c) => `${CONTESTANT_LABEL[c]} — ${CONTESTANT_VALIDATOR[c]}`).join('; ')}
-**Correctness gate:** each contestant was probed once before warm-up; status, content-type and body had to match the expected response. A \`FAIL\` cell was not measured.
-**Runtime note:** all frameworks were run on Bun. Express is Node-based and ran
-under Bun's Node compatibility layer (not native Node); its numbers reflect that.
-**Noise control:** contestant order was shuffled per scenario with a seeded
-Fisher-Yates shuffle (seed ${outcome.seed}); each cell is the mean of ${runsLabel}
-with the req/s min–max spread shown in parentheses.
-${outcome.pin ? `**CPU pinning:** ${outcome.pin} (logical CPUs).\n` : ''}
-## Throughput (requests/sec, higher is better)
-
-${buildThroughputTable(rows, outcome.runs)}
+${buildThroughputTable(rows, runs)}
 
 ## Latency p99 (ms, lower is better)
 
@@ -272,7 +247,74 @@ ${buildMemoryTable(rows)}
 
 ## Overall average (mean across all ${scenarioLabel})
 
-${buildOverallAverage(rows)}
+${buildOverallAverage(rows)}`;
+}
+
+/**
+ * Each framework run normally and compiled, averaged over the scenarios that
+ * passed in both.
+ */
+export function renderBuildComparison(results: BattleResult[]): string {
+  const rows = {
+    jit: buildRows(results.filter((r) => r.build === 'jit')),
+    aot: buildRows(results.filter((r) => r.build === 'aot')),
+  };
+  const cell = (build: BuildMode, id: string, c: ContestantName) => {
+    const found = rows[build].find((row) => row.id === id)?.cells.get(c);
+    return found && !found.failed ? found : undefined;
+  };
+  const metric = (pick: (cell: Cell) => number) =>
+    (build: BuildMode, id: string, c: ContestantName) => {
+      const found = cell(build, id, c);
+      return found && pick(found);
+    };
+  const ids = rows.jit.map((row) => row.id);
+  const megabytes = (bytes: number) => (bytes / 1024 / 1024).toFixed(0);
+  return [
+    `**Requests per second** (higher is better)\n\n${renderComparisonRows(ids, metric((x) => x.reqPerSecMean), fmtInt)}`,
+    `**Startup in ms** (lower is better)\n\n${renderComparisonRows(ids, metric((x) => x.startupMean), fmtInt)}`,
+    `**Memory after load in MB** (lower is better)\n\n${renderComparisonRows(ids, metric((x) => x.rssMeanBytes), megabytes)}`,
+  ].join('\n\n');
+}
+
+/** Renders the battle report (throughput, p99, startup, memory) as Markdown. */
+export function renderBattleReport(
+  meta: ReportMeta,
+  outcome: BattleOutcome,
+  versions: FrameworkVersions,
+): string {
+  const compared = outcome.results.some((r) => r.build === 'aot');
+  const jitRows = buildRows(outcome.results.filter((r) => r.build === 'jit'));
+  const sections = compared
+    ? `## Normal vs compiled
+
+${renderBuildComparison(outcome.results)}
+
+# Normal (\`bun file.ts\`)
+
+${renderTables(jitRows, outcome.runs)}
+
+# Compiled (\`bun compile\`)
+
+${renderTables(buildRows(outcome.results.filter((r) => r.build === 'aot')), outcome.runs)}`
+    : renderTables(jitRows, outcome.runs);
+  const runsLabel = outcome.runs === 1 ? '1 run' : `${outcome.runs} runs`;
+
+  return `# BurgerAPI Battle — Framework Comparison
+
+_Generated ${meta.date} · profile \`${meta.profile}\` · ${runsLabel} · seed ${outcome.seed} · Bun ${meta.bunVersion}_
+
+**Environment:** ${meta.os}/${meta.arch} · ${meta.cpu} (${meta.cores} cores) · ${meta.memory}
+**Frameworks:** BurgerAPI ${meta.burgerApiVersion} (${meta.burgerApiCommit}, ${meta.burgerApiDirty ? 'dirty' : 'clean'}) · Elysia ${versions.elysia} · Elysia 2 ${versions.elysia2} · Hono ${versions.hono} · Hono 5 ${versions.hono5} · Hyper ${versions.hyper} · Express ${versions.express}
+**Validators:** ${CONTESTANT_ORDER.map((c) => `${CONTESTANT_LABEL[c]} — ${CONTESTANT_VALIDATOR[c]}`).join('; ')}
+**Correctness gate:** each contestant was probed once before warm-up; status, content-type and body had to match the expected response. A \`FAIL\` cell was not measured.
+**Runtime note:** all frameworks were run on Bun. Express is Node-based and ran
+under Bun's Node compatibility layer (not native Node); its numbers reflect that.
+**Noise control:** contestant order was shuffled per scenario with a seeded
+Fisher-Yates shuffle (seed ${outcome.seed}); each cell is the mean of ${runsLabel}
+with the req/s min–max spread shown in parentheses.
+${outcome.pin ? `**CPU pinning:** ${outcome.pin} (logical CPUs).\n` : ''}
+${sections}
 
 ## Non-2xx responses
 
@@ -280,7 +322,7 @@ ${buildErrorsSection(outcome.results)}
 
 ## Failed correctness checks
 
-${buildFailuresSection(rows)}
+${buildFailuresSection(outcome.results)}
 
 ## How to read this
 

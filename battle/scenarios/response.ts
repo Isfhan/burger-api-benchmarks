@@ -1,4 +1,3 @@
-import { contestantsFor } from '../contestants';
 import type { BattleScenario, BattleRouteSpec } from '../types';
 
 const spec: BattleRouteSpec = {
@@ -12,7 +11,6 @@ export const battleResponseText: BattleScenario = {
   group: 'response',
   description: 'GET returning a plain-text body',
   spec,
-  contestants: contestantsFor(spec),
   target: { method: 'GET', path: spec.path },
   expect: { status: 200, contentType: 'text/plain', text: 'ok' },
 };

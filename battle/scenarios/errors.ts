@@ -1,4 +1,3 @@
-import { contestantsFor } from '../contestants';
 import type { BattleScenario, BattleRouteSpec } from '../types';
 
 const spec: BattleRouteSpec = {
@@ -11,7 +10,6 @@ export const battleErrorsNotFound: BattleScenario = {
   group: 'errors',
   description: 'Request to an unregistered path on a single-route app (404)',
   spec,
-  contestants: contestantsFor(spec),
   target: { method: 'GET', path: '/bench/missing' },
   expect: { status: 404 },
 };

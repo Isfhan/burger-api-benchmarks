@@ -2,7 +2,8 @@ import { battleScenarios } from './registry';
 import { runBattle } from './runner';
 import { collectMetadata } from '../src/system';
 import { collectFrameworkVersions } from './versions';
-import { writeBattleReport } from './report';
+import { renderBuildComparison, writeBattleReport } from './report';
+import { requireAotSupport } from './compile';
 import { createPinPlan } from '../src/affinity';
 import { CONTESTANT_ORDER, CONTESTANT_LABEL, type ContestantName } from './types';
 
@@ -15,6 +16,7 @@ interface CliOptions {
   seed: number;
   targets?: ContestantName[];
   pin: boolean;
+  aot: boolean;
 }
 
 function parseArgs(argv: string[]): CliOptions {
@@ -23,6 +25,7 @@ function parseArgs(argv: string[]): CliOptions {
   let seed: number | undefined;
   let targets: ContestantName[] | undefined;
   let pin = true;
+  let aot = false;
   const positionals: string[] = [];
 
   for (let i = 0; i < argv.length; i++) {
@@ -39,6 +42,8 @@ function parseArgs(argv: string[]): CliOptions {
       pin = true;
     } else if (arg === '--no-pin') {
       pin = false;
+    } else if (arg === '--aot') {
+      aot = true;
     } else if (arg === '--target') {
       targets = parseTargets(argv[++i] ?? '');
     } else if (arg.startsWith('--target=')) {
@@ -68,7 +73,7 @@ function parseArgs(argv: string[]): CliOptions {
     seed = seed >>> 0;
   }
 
-  return { selector: positionals[0], profile, runs, seed, targets, pin };
+  return { selector: positionals[0], profile, runs, seed, targets, pin, aot };
 }
 
 function parseTargets(value: string): ContestantName[] {
@@ -92,7 +97,8 @@ function selectScenarios(selector?: string) {
   process.exit(1);
 }
 
-const { selector, profile, runs, seed, targets, pin } = parseArgs(process.argv.slice(2));
+const { selector, profile, runs, seed, targets, pin, aot } = parseArgs(process.argv.slice(2));
+if (aot) requireAotSupport();
 const selected = selectScenarios(selector);
 // Pinned by default: halves run-to-run noise on a single machine.
 const pinPlan = pin ? createPinPlan() : undefined;
@@ -109,7 +115,8 @@ console.log(
 
 const meta = await collectMetadata(profile);
 const versions = await collectFrameworkVersions();
-const outcome = await runBattle(selected, { profile, runs, seed, targets, pin: pinPlan });
+const outcome = await runBattle(selected, { profile, runs, seed, targets, pin: pinPlan, aot });
 const dir = await writeBattleReport(meta, outcome, versions);
+if (aot) console.log(`\nNormal vs compiled\n\n${renderBuildComparison(outcome.results)}`);
 console.log(`\nBattle report written to ${dir}/`);
 console.log('Show it in the README with: bun run readme');

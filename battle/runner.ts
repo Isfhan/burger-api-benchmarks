@@ -2,10 +2,13 @@ import type { BenchConfig, Metrics, ReportMeta } from '../src/types';
 import type { BenchmarkEngine } from '../src/engine/types';
 import { getEngine } from '../src/engine';
 import { checkExpectation, checkInvalidProbe } from './gate';
+import { compileContestants, type CompiledContestants } from './compile';
 import {
+  BUILD_LABEL,
   CONTESTANT_ORDER,
   CONTESTANT_LABEL,
   type BattleScenario,
+  type BuildMode,
   type ContestantName,
 } from './types';
 import { pinProcess, type PinPlan } from '../src/affinity';
@@ -20,6 +23,8 @@ export interface BattleRunOptions {
   seed: number;
   /** Contestants to run. Defaults to all of them. */
   targets?: ContestantName[];
+  /** Also run every contestant as a compiled executable. */
+  aot?: boolean;
   /** Server/load-generator CPU split. Unpinned when absent. */
   pin?: PinPlan;
 }
@@ -30,6 +35,7 @@ export interface BattleResult {
   group: string;
   description: string;
   contestant: ContestantName;
+  build: BuildMode;
   run: number;
   metrics?: Metrics;
   startupMs?: number;
@@ -184,6 +190,12 @@ export async function runBattle(
   const rand = mulberry32(options.seed);
   const results: BattleResult[] = [];
   let portOffset = 0;
+  const targets = options.targets ?? CONTESTANT_ORDER;
+  const compiled: CompiledContestants | undefined = options.aot
+    ? await compileContestants('server', targets)
+    : undefined;
+  const builds: BuildMode[] = compiled ? ['jit', 'aot'] : ['jit'];
+  const entries = builds.flatMap((build) => targets.map((name) => ({ name, build })));
 
   console.log(`Seed: ${options.seed} · runs: ${options.runs}`);
   if (options.pin) {
@@ -197,24 +209,18 @@ export async function runBattle(
       console.log(`\n▶ ${scenario.id}${options.runs > 1 ? ` (run ${run + 1}/${options.runs})` : ''}`);
       console.log(`  ${scenario.description}`);
 
-      const order = shuffled(options.targets ?? CONTESTANT_ORDER, rand);
-      for (const name of order) {
-        if (!scenario.contestants[name]) continue;
-        const label = CONTESTANT_LABEL[name];
+      const order = shuffled(entries, rand);
+      for (const { name, build } of order) {
+        const label =
+          CONTESTANT_LABEL[name] + (compiled ? ` · ${BUILD_LABEL[build]}` : '');
         const port = BASE_PORT + (portOffset++ % PORT_RANGE);
-        const startedAt = performance.now();
-        const child = Bun.spawn(
-          [process.execPath, SERVER_SCRIPT, scenario.id, name, String(port)],
-          { stdin: 'pipe', stdout: 'pipe', stderr: 'inherit', env: { ...process.env, NODE_ENV: 'production' } },
-        );
-        const stream = captureLines(child);
-
         const recordFailure = (reason: string, startupMs?: number) => {
           results.push({
             scenarioId: scenario.id,
             group: scenario.group,
             description: scenario.description,
             contestant: name,
+            build,
             run,
             startupMs,
             failed: true,
@@ -222,6 +228,23 @@ export async function runBattle(
           });
           console.log(`  ${label.padEnd(9)} → FAIL ${reason}`);
         };
+
+        let command = [process.execPath, SERVER_SCRIPT];
+        if (build === 'aot') {
+          const program = compiled!.get(name)!;
+          if ('error' in program) {
+            recordFailure(program.error);
+            continue;
+          }
+          command = [program.path];
+        }
+
+        const startedAt = performance.now();
+        const child = Bun.spawn(
+          [...command, scenario.id, name, String(port)],
+          { stdin: 'pipe', stdout: 'pipe', stderr: 'inherit', env: { ...process.env, NODE_ENV: 'production' } },
+        );
+        const stream = captureLines(child);
 
         try {
           const ready = await stream.waitForLine(
@@ -270,6 +293,7 @@ export async function runBattle(
             group: scenario.group,
             description: scenario.description,
             contestant: name,
+            build,
             run,
             metrics,
             startupMs,
