@@ -79,7 +79,7 @@ function parseArgs(argv: string[]): CliOptions {
 
   return {
     selector: positionals[0],
-    targets: targets ?? CONTESTANT_ORDER.filter((c) => c !== 'express'),
+    targets: targets ?? CONTESTANT_ORDER,
     config: { iterations, warmup, rounds },
     aot,
   };
@@ -222,28 +222,20 @@ function failedResult(
 
 const { selector, targets, config, aot } = parseArgs(process.argv.slice(2));
 if (aot) requireAotSupport();
-if (targets.every((target) => target === 'express')) {
-  console.error('No measurable targets selected — Express is not fetch-based.');
-  process.exit(1);
-}
 const selected = selectScenarios(selector);
 
 console.log(
   `BurgerAPI Overhead — ${selected.length} scenario(s) · ${config.warmup.toLocaleString('en-US')} warm-up + ${config.rounds}×${config.iterations.toLocaleString('en-US')} iterations · targets: ${targets.join(', ')}`,
 );
-if (targets.includes('express')) {
-  console.log('Express is not fetch-based — skipped (it has no in-process Request → Response handler).\n');
-}
 
-const measured = targets.filter((target) => target !== 'express');
-const compiled = aot ? await compileContestants('overhead', measured) : undefined;
+const compiled = aot ? await compileContestants('overhead', targets) : undefined;
 const builds: BuildMode[] = aot ? ['jit', 'aot'] : ['jit'];
 
 const results: OverheadResult[] = [];
 for (const scenario of selected) {
   console.log(`\n▶ ${scenario.id}`);
   console.log(`  ${scenario.description}`);
-  for (const contestant of measured) {
+  for (const contestant of targets) {
     for (const build of builds) {
       const result = await runContestant(scenario, contestant, config, build, compiled);
       results.push(result);

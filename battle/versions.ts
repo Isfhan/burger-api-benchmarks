@@ -4,13 +4,9 @@
  * what actually ran. Bump versions in `package.json` (then `bun install`).
  */
 export interface FrameworkVersions {
-  elysia: string;
   elysia2: string;
-  hono: string;
   hono5: string;
   hyper: string;
-  express: string;
-  zodValidator: string;
 }
 
 async function readVersion(pkg: string): Promise<string> {
@@ -40,14 +36,10 @@ async function readHyperVersion(): Promise<string> {
 }
 
 export async function collectFrameworkVersions(): Promise<FrameworkVersions> {
-  const [elysia, elysia2, hono, hono5, hyper, express, zodValidator] = await Promise.all([
-    readVersion('elysia'),
+  const [elysia2, hono5, hyper] = await Promise.all([
     readVersion('elysia2'),
-    readVersion('hono'),
     readVersion('hono5'),
     readHyperVersion(),
-    readVersion('express'),
-    readVersion('@hono/zod-validator'),
   ]);
-  return { elysia, elysia2, hono, hono5, hyper, express, zodValidator };
+  return { elysia2, hono5, hyper };
 }

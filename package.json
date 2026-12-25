@@ -14,18 +14,13 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@hono/zod-validator": "^0.9.1",
     "burger-api": "link:burger-api",
-    "elysia": "^1.4.32",
     "elysia2": "npm:elysia@2.0.0-rc.9",
-    "express": "^5.3.0",
-    "hono": "^4.13.27",
     "hono5": "npm:hono@5.0.3",
     "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/bun": "latest",
-    "@types/express": "^5",
     "typescript": "^5"
   }
 }

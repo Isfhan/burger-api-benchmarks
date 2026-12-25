@@ -305,11 +305,10 @@ ${renderTables(buildRows(outcome.results.filter((r) => r.build === 'aot')), outc
 _Generated ${meta.date} · profile \`${meta.profile}\` · ${runsLabel} · seed ${outcome.seed} · Bun ${meta.bunVersion}_
 
 **Environment:** ${meta.os}/${meta.arch} · ${meta.cpu} (${meta.cores} cores) · ${meta.memory}
-**Frameworks:** BurgerAPI ${meta.burgerApiVersion} (${meta.burgerApiCommit}, ${meta.burgerApiDirty ? 'dirty' : 'clean'}) · Elysia ${versions.elysia} · Elysia 2 ${versions.elysia2} · Hono ${versions.hono} · Hono 5 ${versions.hono5} · Hyper ${versions.hyper} · Express ${versions.express}
+**Frameworks:** BurgerAPI ${meta.burgerApiVersion} (${meta.burgerApiCommit}, ${meta.burgerApiDirty ? 'dirty' : 'clean'}) · Elysia 2 ${versions.elysia2} · Hono 5 ${versions.hono5} · Hyper ${versions.hyper}
 **Validators:** ${CONTESTANT_ORDER.map((c) => `${CONTESTANT_LABEL[c]} — ${CONTESTANT_VALIDATOR[c]}`).join('; ')}
 **Correctness gate:** each contestant was probed once before warm-up; status, content-type and body had to match the expected response. A \`FAIL\` cell was not measured.
-**Runtime note:** all frameworks were run on Bun. Express is Node-based and ran
-under Bun's Node compatibility layer (not native Node); its numbers reflect that.
+**Runtime note:** all frameworks were run on Bun.
 **Noise control:** contestant order was shuffled per scenario with a seeded
 Fisher-Yates shuffle (seed ${outcome.seed}); each cell is the mean of ${runsLabel}
 with the req/s min–max spread shown in parentheses.
@@ -330,10 +329,7 @@ Each scenario implements an identical route shape in every framework, so the
 difference is framework overhead, not application logic. The same Bombardier load
 settings (connections, duration, warm-up) were applied to every contestant.
 
-> Fairness caveat: Express ran on Bun's Node compatibility, not raw Node. Treat
-> its column as "Express-on-Bun", never as native Node.
-> Elysia 2 (\`elysia2\`) is a release candidate, reported alongside the stable
-> Elysia 1 line. Hono 5 (\`hono5\`) and Hono 4 are both stable.
+> Elysia 2 is a release candidate.
 > Hyper sends six security headers, checks for method overrides and arms a
 > handler timeout by default. "Hyper (minimal)" is the same version with its
 > \`MINIMAL_SECURITY\` preset, which turns those off.

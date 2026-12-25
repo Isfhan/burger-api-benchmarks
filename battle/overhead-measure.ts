@@ -45,7 +45,6 @@ export async function measureScenario({ createHandler }: Challenger): Promise<vo
 
   const scenario = battleScenarios.find((s) => s.id === id);
   if (!scenario) fail(`unknown battle scenario: ${id}`);
-  if (!createHandler) fail('no in-process handler (not fetch-based)');
 
   const url = `http://localhost${scenario.target.path}`;
   const init: RequestInit = {

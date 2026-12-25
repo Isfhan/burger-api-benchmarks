@@ -10,9 +10,8 @@ import type {
 const validationSchema = z.object({ name: z.string(), age: z.number() });
 
 /**
- * Builds a Hono v5 app instance for a battle route spec. Same routes as
- * `hono.ts`; validation uses Hono's own `validator` with the same Zod schema
- * and 400 response that `@hono/zod-validator` gives v4 (that package targets v4).
+ * Builds a Hono 5 app instance for a battle route spec. Validation uses Hono's
+ * own `validator` with the shared Zod schema and a 400 response.
  */
 export function buildApp(spec: BattleRouteSpec): Hono {
   const app = new Hono();

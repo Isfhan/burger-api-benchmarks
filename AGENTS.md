@@ -155,7 +155,7 @@ After changes:
 ## Rule 10 — Battle Module (Cross-Framework Comparison)
 
 The `battle/` directory is an **isolated, opt-in** comparison of BurgerAPI
-against other frameworks (Elysia 1.4.x, Elysia 2 RC, Hono 4, Hono 5 RC, Hyper, Express). It is
+against other frameworks (Elysia 2 RC, Hono 5, Hyper). It is
 separate from the core BurgerAPI-only suite and must not change it.
 
 - The core suite (`scenarios/`, `src/runner.ts`, `src/report.ts`,
@@ -183,9 +183,8 @@ separate from the core BurgerAPI-only suite and must not change it.
   `app.fetch`) is called directly with a reused `Request`, one contestant per
   `Bun.spawn` process, after the shared correctness gate (`battle/gate.ts`).
   Reports go to `reports/battle/overhead-<YYYY-MM-DD-HHmm>/`. `--target a,b`,
-  `--iterations N`, `--warmup N`, `--rounds N` are supported. Express is
-  skipped (not fetch-based) and the report must always footnote that
-  BurgerAPI's Bun `serve()` native-route path is not what is measured here.
+  `--iterations N`, `--warmup N`, `--rounds N` are supported.
+  The report must always footnote that BurgerAPI's Bun `serve()` native-route path is not what is measured here.
 - **One framework per process:** `battle/contestants.ts` loads a single
   challenger by name. Never import challengers from the registry, a scenario or
   any other shared file: every process would then load every framework, which
@@ -196,17 +195,15 @@ separate from the core BurgerAPI-only suite and must not change it.
   measuring. A failed compile is a `FAIL` for that contestant only. Results
   carry `build: 'jit' | 'aot'`; the README table uses `jit` only.
 - **Versions:** read each framework's `package.json` at runtime for the report
-  header. Bump versions in `package.json` (`elysia` 1.x, `elysia2` =
-  `npm:elysia@<2.x>`, `hono`, `hono5` = `npm:hono@<5.x>`, `express`) then
-  `bun install`; never hardcode a
+  header. Bump versions in `package.json` (`elysia2` =
+  `npm:elysia@<2.x>`, `hono5` = `npm:hono@<5.x>`) then `bun install`; never hardcode a
   version into battle code. Hyper is not on npm: its source is vendored,
   unmodified, in `battle/vendor/hyper` and its version comes from the lock file
   there. Never edit vendored files.
 - **Bind address:** contestants must use Bun's default address. `0.0.0.0` alone
   costs about 20% on Windows.
-- **Fairness rule:** all contestants run on Bun. Express is Node-based and runs
-  under Bun's Node compatibility; the report must always foot-note this so the
-  Express column is read as "Express-on-Bun", never as native Node. The report
-  also lists each contestant's validator.
+- **Fairness rule:** all contestants run on Bun, and the report lists each
+  contestant's validator. Keep one entry per framework, its newest major, so a
+  full battle stays short.
 - Every battle scenario is listed explicitly in `battle/registry.ts` (no
   filesystem scanning).

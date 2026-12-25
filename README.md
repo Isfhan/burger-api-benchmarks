@@ -15,7 +15,7 @@
 <p align="center">
   <img alt="Bun" src="https://img.shields.io/badge/runtime-Bun%20%E2%89%A5%201.4.4-f9f1e1" />
   <img alt="Load generator" src="https://img.shields.io/badge/load-Bombardier-ff9f1c" />
-  <img alt="Contestants" src="https://img.shields.io/badge/contestants-BurgerAPI%20·%20Elysia%201%2F2%20·%20Hono%204%2F5%20·%20Hyper%20·%20Express-555" />
+  <img alt="Contestants" src="https://img.shields.io/badge/contestants-BurgerAPI%20·%20Elysia%202%20·%20Hono%205%20·%20Hyper-555" />
 </p>
 
 ---
@@ -35,31 +35,32 @@ It has three tools:
 ## Latest results
 
 <!-- RESULTS:START -->
-Measured on 2026-12-19 on Windows, Intel Core i5-14400F, Bun 1.4.5, BurgerAPI 1.0.0-beta.7 (`3e30227`). 3 runs per contestant, server and load generator on separate CPUs (server 0-3 · client 4-15). Differences under about 3% are within run-to-run noise. Full tables with latency, startup and memory: [battle report](reports/battle/2026-12-19-0234/summary.md).
+Measured on 2026-12-25 on Windows, Intel Core i5-14400F, Bun 1.5.0, BurgerAPI 1.0.0-beta.9 (`7264328`). 3 runs per contestant, server and load generator on separate CPUs (server 0-3 · client 4-15). Differences under about 3% are within run-to-run noise. Full tables with latency, startup and memory: [battle report](reports/battle/2026-12-25-1749/summary.md). That report also covers frameworks that have since been removed from the battle.
 
 **HTTP battle** (requests per second over real HTTP, average of 9 scenarios, higher is better)
 
 | Framework | req/s | vs fastest | Scenario wins |
 |---|---:|---:|---:|
-| Elysia 2 | 118,737 | — | 3 |
-| Elysia | 118,521 | -0.2% | 5 |
-| **BurgerAPI** | 118,383 | -0.3% | 1 |
-| Hono 5 | 111,435 | -6.1% | 0 |
+| Hyper (minimal) | 119,462 | — | 6 |
+| Elysia 2 | 117,148 | -1.9% | 3 |
+| **BurgerAPI** | 116,519 | -2.5% | 0 |
+| Hono 5 | 109,662 | -8.2% | 0 |
+| Hyper | 107,906 | -9.7% | 0 |
 
 <details>
 <summary>Per scenario (req/s, best in bold)</summary>
 
-| Scenario | BurgerAPI | Elysia | Elysia 2 | Hono 5 |
-|---|---:|---:|---:|---:|
-| routing/static | 121,540 | **123,118** | 122,433 | 116,621 |
-| routing/param | 121,859 | **124,268** | 120,780 | 116,370 |
-| routing/many-routes | 118,030 | 113,354 | **120,466** | 112,167 |
-| json/echo | 122,265 | **124,157** | 120,938 | 118,854 |
-| validation/body | 101,911 | 101,164 | **103,487** | 86,600 |
-| request/query | 120,148 | 120,280 | **121,292** | 114,663 |
-| hooks/auth | 114,371 | **115,369** | 115,140 | 105,084 |
-| errors/not-found | **124,873** | 121,549 | 123,308 | 114,747 |
-| response/text | 120,454 | **123,431** | 120,787 | 117,813 |
+| Scenario | BurgerAPI | Elysia 2 | Hono 5 | Hyper | Hyper (minimal) |
+|---|---:|---:|---:|---:|---:|
+| routing/static | 121,217 | 119,975 | 116,020 | 114,018 | **129,107** |
+| routing/param | 122,578 | 117,233 | 110,501 | 112,454 | **125,762** |
+| routing/many-routes | 110,002 | **116,045** | 102,973 | 100,756 | 112,806 |
+| json/echo | 120,679 | 122,461 | 114,039 | 109,671 | **127,456** |
+| validation/body | 104,618 | 103,354 | 98,354 | 100,475 | **104,737** |
+| request/query | 118,249 | **118,900** | 110,068 | 107,060 | 118,286 |
+| hooks/auth | 108,699 | 111,526 | 106,660 | 108,558 | **120,040** |
+| errors/not-found | 123,342 | **125,620** | 112,020 | 101,310 | 113,437 |
+| response/text | 119,291 | 119,220 | 116,327 | 116,856 | **123,527** |
 
 </details>
 <!-- RESULTS:END -->
@@ -83,15 +84,13 @@ Measured on 2026-12-19 on Windows, Intel Core i5-14400F, Bun 1.4.5, BurgerAPI 1.
   for the same cores. This halves run-to-run noise. Windows and Linux only;
   `--no-pin` turns it off.
 - **Real validators.** BurgerAPI uses a Zod route schema, Elysia uses TypeBox,
-  Hono uses Zod through its validator, Hyper uses a Zod route schema, Express
-  uses Zod `safeParse`.
+  Hono uses Zod through its validator, Hyper uses a Zod route schema.
 - **Defaults and bare mode.** Hyper adds security headers and request checks by
   default, which costs throughput. It runs twice: with its defaults, and with
   its `MINIMAL_SECURITY` preset, which does about the same work as the others.
 - **Same bind address.** Every server uses Bun's default address. On Windows,
   binding `0.0.0.0` alone costs about 20%.
-- **Honest caveats.** Everything runs on Bun. Express runs through Bun's Node
-  compatibility layer, so its column is "Express on Bun", and the report says so.
+- **Same runtime.** Everything runs on Bun.
 - **Versions in every report.** Installed versions are read from `node_modules`
   at runtime and printed in the header, along with the BurgerAPI commit, Bun
   version, OS, CPU and memory.
@@ -101,13 +100,10 @@ Measured on 2026-12-19 on Windows, Intel Core i5-14400F, Bun 1.4.5, BurgerAPI 1.
 | Column | Package | Version |
 |---|---|---|
 | BurgerAPI | `burger-api` (your local working copy, linked) | current `main` |
-| Elysia | `elysia` | 1.4.32 |
 | Elysia 2 | `elysia2` → `npm:elysia@2.0.0-rc.9` | 2.0.0-rc.9 |
-| Hono | `hono` | 4.13.27 |
 | Hono 5 | `hono5` → `npm:hono@5.0.3` | 5.0.3 |
 | Hyper | vendored in `battle/vendor/hyper` | 1.0.0 |
 | Hyper (minimal) | same, with `MINIMAL_SECURITY` | 1.0.0 |
-| Express | `express` | 5.3.0 |
 
 To bump a version, edit `package.json` and run `bun install`. Hyper is not an npm
 package; see [battle/vendor/hyper](battle/vendor/hyper/README.md).
@@ -174,15 +170,14 @@ framework's in-process handler directly with a `Request` and reads the body.
 ```sh
 bun run overhead                        # every scenario, 5 rounds of 300k calls
 bun run overhead routing/param          # one scenario
-bun run overhead --target burger,hono   # some contestants only
+bun run overhead --target burger,hono5  # some contestants only
 bun run overhead --iterations 100000 --warmup 20000 --rounds 3
 bun run overhead --aot                  # also run every framework compiled
 ```
 
 It measures BurgerAPI `fetchHandler()` (the portable path used on Cloudflare
 Workers, Deno, Vercel and Node), Elysia `app.handle()`, and Hono and Hyper
-`fetch()`.
-Express is not fetch-based and is skipped. On Bun, BurgerAPI's `serve()` uses
+`fetch()`. On Bun, BurgerAPI's `serve()` uses
 Bun's native routes and does not go through this handler, so the battle is the
 better measure of that path.
 
@@ -219,7 +214,7 @@ bun run bench --profile full
 
 | Profile | Connections | Duration | Warm-up |
 |---|---|---|---|
-| `default` | 256 | 10s | 3s |
+| `default` | 256 | 5s | 2s |
 | `quick` | 50 | 3s | 1s |
 | `ci` | 128 | 8s | 2s |
 | `full` | 512 | 30s | 5s |

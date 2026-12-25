@@ -126,6 +126,10 @@ const best = overall[0]!.avg;
 const label = (c: ContestantName) => (c === 'burger' ? `**${CONTESTANT_LABEL[c]}**` : CONTESTANT_LABEL[c]);
 
 const m = json.meta;
+const removed = json.results.some((r) => !CONTESTANT_ORDER.includes(r.contestant));
+const removedNote = removed
+  ? ' That report also covers frameworks that have since been removed from the battle.'
+  : '';
 const failedNote =
   complete.length < scenarios.length
     ? ` ${scenarios.length - complete.length} scenario(s) failed for at least one framework and are left out of the averages.`
@@ -135,7 +139,7 @@ const lines = [
   `Measured on ${m.date} on ${m.os === 'win32' ? 'Windows' : m.os}, ${String(m.cpu).replace(/\(R\)|\(TM\)/g, '')}, Bun ${m.bunVersion}, BurgerAPI ${m.burgerApiVersion} (\`${m.burgerApiCommit}\`${m.burgerApiDirty ? ', uncommitted changes' : ''}). ` +
     `${json.runs} run${json.runs > 1 ? 's' : ''} per contestant${json.pin ? `, server and load generator on separate CPUs (${json.pin})` : ''}. ` +
     `Differences under about 3% are within run-to-run noise.${failedNote} ` +
-    `Full tables with latency, startup and memory: [battle report](${dir}/summary.md).`,
+    `Full tables with latency, startup and memory: [battle report](${dir}/summary.md).${removedNote}`,
   '',
   `**HTTP battle** (requests per second over real HTTP, average of ${complete.length} scenarios, higher is better)`,
   '',
