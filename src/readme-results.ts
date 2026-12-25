@@ -138,7 +138,7 @@ const lines = [
   START,
   `Measured on ${m.date} on ${m.os === 'win32' ? 'Windows' : m.os}, ${String(m.cpu).replace(/\(R\)|\(TM\)/g, '')}, Bun ${m.bunVersion}, BurgerAPI ${m.burgerApiVersion} (\`${m.burgerApiCommit}\`${m.burgerApiDirty ? ', uncommitted changes' : ''}). ` +
     `${json.runs} run${json.runs > 1 ? 's' : ''} per contestant${json.pin ? `, server and load generator on separate CPUs (${json.pin})` : ''}. ` +
-    `Differences under about 3% are within run-to-run noise.${failedNote} ` +
+    `One test can move by about 3% between runs, so look at the average first.${failedNote} ` +
     `Full tables with latency, startup and memory: [battle report](${dir}/summary.md).${removedNote}`,
   '',
   `**HTTP battle** (requests per second over real HTTP, average of ${complete.length} scenarios, higher is better)`,

@@ -331,8 +331,9 @@ settings (connections, duration, warm-up) were applied to every contestant.
 
 > Elysia 2 is a release candidate.
 > Hyper sends six security headers, checks for method overrides and arms a
-> handler timeout by default. "Hyper (minimal)" is the same version with its
-> \`MINIMAL_SECURITY\` preset, which turns those off.
+> handler timeout by default. "Hyper (fewer safety checks)" is the same
+> version with its \`MINIMAL_SECURITY\` preset, which turns those off. Hyper calls it
+> "Hyper (minimal)".
 `;
 }
 

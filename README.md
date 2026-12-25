@@ -35,32 +35,32 @@ It has three tools:
 ## Latest results
 
 <!-- RESULTS:START -->
-Measured on 2026-12-25 on Windows, Intel Core i5-14400F, Bun 1.5.0, BurgerAPI 1.0.0-beta.11 (`47011b5`). 3 runs per contestant, server and load generator on separate CPUs (server 0-3 · client 4-15). Differences under about 3% are within run-to-run noise. Full tables with latency, startup and memory: [battle report](reports/battle/2026-12-26-0004/summary.md).
+Measured on 2026-12-26 on Windows, Intel Core i5-14400F, Bun 1.5.0, BurgerAPI 1.0.0-beta.13 (`f2cb495`). 3 runs per contestant, server and load generator on separate CPUs (server 0-3 · client 4-15). One test can move by about 3% between runs, so look at the average first. Full tables with latency, startup and memory: [battle report](reports/battle/2026-12-26-0214/summary.md).
 
 **HTTP battle** (requests per second over real HTTP, average of 9 scenarios, higher is better)
 
 | Framework | req/s | vs fastest | Scenario wins |
 |---|---:|---:|---:|
-| Elysia 2 | 120,208 | — | 4 |
-| Hyper (minimal) | 119,391 | -0.7% | 5 |
-| **BurgerAPI** | 118,963 | -1.0% | 0 |
-| Hyper | 109,612 | -8.8% | 0 |
-| Hono 5 | 109,319 | -9.1% | 0 |
+| Elysia 2 | 121,219 | — | 3 |
+| Hyper (fewer safety checks) | 120,770 | -0.4% | 6 |
+| **BurgerAPI** | 120,490 | -0.6% | 0 |
+| Hyper (default) | 110,434 | -8.9% | 0 |
+| Hono 5 | 110,049 | -9.2% | 0 |
 
 <details>
 <summary>Per scenario (req/s, best in bold)</summary>
 
-| Scenario | BurgerAPI | Elysia 2 | Hono 5 | Hyper | Hyper (minimal) |
+| Scenario | BurgerAPI | Elysia 2 | Hono 5 | Hyper (default) | Hyper (fewer safety checks) |
 |---|---:|---:|---:|---:|---:|
-| routing/static | 124,723 | 126,319 | 114,927 | 113,375 | **126,884** |
-| routing/param | 122,220 | 123,362 | 111,762 | 110,991 | **125,223** |
-| routing/many-routes | 116,023 | **118,124** | 107,621 | 105,076 | 114,621 |
-| json/echo | 124,706 | 126,128 | 113,714 | 111,336 | **126,750** |
-| validation/body | 102,276 | **106,624** | 96,604 | 100,855 | 103,625 |
-| request/query | 118,759 | **119,060** | 108,494 | 108,590 | 117,776 |
-| hooks/auth | 118,270 | 115,561 | 103,266 | 109,232 | **118,770** |
-| errors/not-found | 121,528 | **123,001** | 111,317 | 111,070 | 115,850 |
-| response/text | 122,159 | 123,689 | 116,172 | 115,980 | **125,017** |
+| routing/static | 126,845 | 127,090 | 116,288 | 114,051 | **128,551** |
+| routing/param | 124,026 | 125,407 | 112,276 | 112,225 | **125,457** |
+| routing/many-routes | 116,891 | **118,696** | 106,833 | 105,379 | 118,193 |
+| json/echo | 125,424 | 126,526 | 115,040 | 112,340 | **126,835** |
+| validation/body | 105,567 | 105,216 | 97,699 | 104,145 | **105,795** |
+| request/query | 120,172 | 121,022 | 110,025 | 108,835 | **121,767** |
+| hooks/auth | 119,746 | 118,554 | 105,845 | 110,417 | **120,068** |
+| errors/not-found | 122,016 | **124,424** | 110,385 | 110,208 | 116,938 |
+| response/text | 123,722 | **124,030** | 116,052 | 116,309 | 123,331 |
 
 </details>
 <!-- RESULTS:END -->
@@ -87,7 +87,8 @@ Measured on 2026-12-25 on Windows, Intel Core i5-14400F, Bun 1.5.0, BurgerAPI 1.
   Hono uses Zod through its validator, Hyper uses a Zod route schema.
 - **Defaults and bare mode.** Hyper adds security headers and request checks by
   default, which costs throughput. It runs twice: with its defaults, and with
-  its `MINIMAL_SECURITY` preset, which does about the same work as the others.
+  its `MINIMAL_SECURITY` preset, which does about the same work as the others. A
+  new Hyper app uses the defaults.
 - **Same bind address.** Every server uses Bun's default address. On Windows,
   binding `0.0.0.0` alone costs about 20%.
 - **Same runtime.** Everything runs on Bun.
@@ -102,8 +103,8 @@ Measured on 2026-12-25 on Windows, Intel Core i5-14400F, Bun 1.5.0, BurgerAPI 1.
 | BurgerAPI | `burger-api` (your local working copy, linked) | current `main` |
 | Elysia 2 | `elysia2` → `npm:elysia@2.0.0-rc.13` | 2.0.0-rc.13 |
 | Hono 5 | `hono5` → `npm:hono@5.0.5` | 5.0.5 |
-| Hyper | vendored in `battle/vendor/hyper` | 1.5.1 |
-| Hyper (minimal) | same, with `MINIMAL_SECURITY` | 1.5.1 |
+| Hyper (default) | vendored in `battle/vendor/hyper` | 1.5.1 |
+| Hyper (fewer safety checks) | same, with `MINIMAL_SECURITY`. Hyper calls this "Hyper (minimal)" | 1.5.1 |
 
 To bump a version, edit `package.json` and run `bun install`. Hyper is not an npm
 package; see [battle/vendor/hyper](battle/vendor/hyper/README.md).

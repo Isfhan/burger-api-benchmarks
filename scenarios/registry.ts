@@ -24,13 +24,10 @@ import { lifecycleDevStatic } from './lifecycle/dev-static';
 import { lifecycleDevDynamic } from './lifecycle/dev-dynamic';
 
 import {
-  optimizeFallbackTrie,
-  optimizeFallbackRegex,
-  optimizeHooksInterpreter,
-  optimizeHooksJit,
+  optimizeFallback,
+  optimizeHooks,
   optimizeSetClean,
-  optimizeManyTrie,
-  optimizeManyRegex,
+  optimizeMany,
 } from './optimize/index';
 
 /**
@@ -63,11 +60,8 @@ export const scenarios: Scenario[] = [
   lifecycleDevStatic,
   lifecycleDevDynamic,
 
-  optimizeFallbackTrie,
-  optimizeFallbackRegex,
-  optimizeHooksInterpreter,
-  optimizeHooksJit,
+  optimizeFallback,
+  optimizeHooks,
   optimizeSetClean,
-  optimizeManyTrie,
-  optimizeManyRegex,
+  optimizeMany,
 ];
