@@ -176,6 +176,46 @@ async function readRss(
 }
 
 /**
+ * Loads a new executable for one second. On Windows its first run under load
+ * reports up to 150 MB of extra memory; every later run does not.
+ */
+async function breakIn(
+  engine: BenchmarkEngine,
+  path: string,
+  name: ContestantName,
+  scenario: BattleScenario,
+  port: number,
+): Promise<void> {
+  const child = Bun.spawn([path, scenario.id, name, String(port)], {
+    stdin: 'pipe',
+    stdout: 'pipe',
+    stderr: 'inherit',
+    env: { ...process.env, NODE_ENV: 'production' },
+  });
+  try {
+    const ready = await captureLines(child).waitForLine(
+      (line) => line.includes('BENCH_SERVER_READY'),
+      15000,
+    );
+    // A program that does not start is reported by its measured run.
+    if (!ready) return;
+    const { method, path: route, body, headers } = scenario.target;
+    await engine.run({
+      url: `http://localhost:${port}${route}`,
+      method,
+      body,
+      headers,
+      connections: 128,
+      durationSec: 1,
+      timeoutSec: 15,
+    });
+  } finally {
+    child.kill();
+    await child.exited;
+  }
+}
+
+/**
  * Runs the selected battle scenarios. For each scenario every contestant is
  * started on its own port, checked against the scenario expectation, warmed up,
  * measured with the shared Bombardier engine, asked for its RSS, then stopped.
@@ -194,6 +234,11 @@ export async function runBattle(
   const compiled: CompiledContestants | undefined = options.aot
     ? await compileContestants('server', targets)
     : undefined;
+  for (const [name, program] of compiled ?? []) {
+    if ('path' in program) {
+      await breakIn(engine, program.path, name, scenarios[0]!, BASE_PORT + portOffset++);
+    }
+  }
   const builds: BuildMode[] = compiled ? ['jit', 'aot'] : ['jit'];
   const entries = builds.flatMap((build) => targets.map((name) => ({ name, build })));
 

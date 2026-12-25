@@ -57,7 +57,8 @@ export async function compileContestants(
     ]);
     if (code === 0) {
       // The first start of a new executable is slow (disk cache, virus scan), so
-      // do it here. Without arguments the program exits at once.
+      // do it here. Without arguments the program exits at once. The battle also
+      // needs a first run under load, see `breakIn` in runner.ts.
       await Bun.spawn([path], { stdout: 'ignore', stderr: 'ignore' }).exited;
       compiled.set(name, { path });
       const megabytes = Bun.file(path).size / 1024 / 1024;

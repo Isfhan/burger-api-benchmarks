@@ -192,7 +192,7 @@ separate from the core BurgerAPI-only suite and must not change it.
 - **Compiled builds (`--aot`, both tools):** `battle/compile.ts` writes one small
   entry per contestant to `.build/aot/` (gitignored) and compiles it with
   `bun compile`. Always recompile, and start each executable once before
-  measuring. A failed compile is a `FAIL` for that contestant only. Results
+  measuring (the battle also loads it for one second, see `breakIn`). A failed compile is a `FAIL` for that contestant only. Results
   carry `build: 'jit' | 'aot'`; the README table uses `jit` only.
 - **Versions:** read each framework's `package.json` at runtime for the report
   header. Bump versions in `package.json` (`elysia2` =

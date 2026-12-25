@@ -189,8 +189,9 @@ the code into machine code ahead of time. The report then starts with a
 "Normal vs compiled" table.
 
 - Each executable contains one framework and is compiled again on every run.
-- Each executable is started once before measuring, because the first start of
-  a new file is slow (disk cache, virus scan).
+- Each executable is started once before measuring, and the battle also loads it
+  for one second. On Windows the first start of a new file is slow, and its
+  first run under load reports up to 150 MB of extra memory.
 - A framework that does not compile shows as `FAIL`; the others still run.
 - The results table in this README shows normal runs only.
 
