@@ -91,6 +91,12 @@ function captureLines(proc: ReturnType<typeof Bun.spawn>): ServerStream {
   const lines: string[] = [];
   let buf = '';
   let ended = false;
+  // Resolved on new output, so startup is timed exactly and not to the next poll.
+  let output = Promise.withResolvers<void>();
+  const notify = () => {
+    output.resolve();
+    output = Promise.withResolvers<void>();
+  };
 
   void (async () => {
     try {
@@ -103,11 +109,13 @@ function captureLines(proc: ReturnType<typeof Bun.spawn>): ServerStream {
           lines.push(buf.slice(0, idx).trim());
           buf = buf.slice(idx + 1);
         }
+        notify();
       }
     } catch {
       /* stream closed */
     } finally {
       ended = true;
+      notify();
     }
   })();
 
@@ -117,8 +125,9 @@ function captureLines(proc: ReturnType<typeof Bun.spawn>): ServerStream {
       while (true) {
         const idx = lines.findIndex(match);
         if (idx !== -1) return lines.splice(idx, 1)[0];
-        if (ended || Date.now() > deadline) return null;
-        await Bun.sleep(20);
+        const left = deadline - Date.now();
+        if (ended || left <= 0) return null;
+        await Promise.race([output.promise, Bun.sleep(left)]);
       }
     },
   };
