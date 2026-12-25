@@ -30,13 +30,10 @@ export type BattleRouteSpec =
 
 export type ContestantName =
   | 'burger'
-  | 'elysia'
   | 'elysia2'
-  | 'hono'
   | 'hono5'
   | 'hyper'
-  | 'hyperMin'
-  | 'express';
+  | 'hyperMin';
 
 /**
  * How a contestant is run: `jit` is `bun file.ts`, `aot` is an executable made
@@ -52,36 +49,27 @@ export const BUILD_LABEL: Record<BuildMode, string> = {
 /** The ordered list of contestants, used for stable report columns. */
 export const CONTESTANT_ORDER: ContestantName[] = [
   'burger',
-  'elysia',
   'elysia2',
-  'hono',
   'hono5',
   'hyper',
   'hyperMin',
-  'express',
 ];
 
 export const CONTESTANT_LABEL: Record<ContestantName, string> = {
   burger: 'BurgerAPI',
-  elysia: 'Elysia',
   elysia2: 'Elysia 2',
-  hono: 'Hono',
   hono5: 'Hono 5',
   hyper: 'Hyper',
   hyperMin: 'Hyper (minimal)',
-  express: 'Express',
 };
 
 /** A validator used by a contestant, footnoted in the report. */
 export const CONTESTANT_VALIDATOR: Record<ContestantName, string> = {
   burger: 'Zod `schema: { post: { body: z.object(...) } }`',
-  elysia: 'TypeBox `t.Object({ name: t.String(), age: t.Number() })`',
   elysia2: 'TypeBox `t.Object({ name: t.String(), age: t.Number() })`',
-  hono: '`@hono/zod-validator` with Zod',
   hono5: '`hono/validator` with Zod `safeParse`',
   hyper: 'Zod `{ body: z.object(...) }`',
   hyperMin: 'Zod `{ body: z.object(...) }`',
-  express: 'Zod `safeParse` in the handler',
 };
 
 /**
@@ -138,6 +126,5 @@ export type InProcessHandlerFactory = (
 /** What every file in `battle/challengers/` exports. */
 export interface Challenger {
   createApp(spec: BattleRouteSpec): FrameworkApp;
-  /** Missing when the framework has no in-process handler (Express). */
-  createHandler?: InProcessHandlerFactory;
+  createHandler: InProcessHandlerFactory;
 }
