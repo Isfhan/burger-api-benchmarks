@@ -1,5 +1,5 @@
 import { battleScenarios } from './registry';
-import { checkExpectation, checkInvalidProbe } from './gate';
+import { checkExpectation, checkInvalidProbe, requestInit } from './gate';
 import type { BattleTarget, Challenger, InProcessHandler } from './types';
 
 /** Reuses one prebuilt Request object for every iteration (no body). */
@@ -27,6 +27,19 @@ async function runFresh(
   }
 }
 
+/**
+ * Adds the `Content-Length` that every HTTP client sends. Frameworks may read
+ * bodies faster with it, so leaving it out would not be a realistic request.
+ */
+function inProcessInit(target: BattleTarget): RequestInit {
+  if (target.body === undefined) return requestInit(target);
+  const length = String(Buffer.byteLength(target.body));
+  return requestInit({
+    ...target,
+    headers: { ...target.headers, 'content-length': length },
+  });
+}
+
 function fail(reason: string): never {
   console.log(`OVERHEAD_FAIL ${reason}`);
   process.exit(1);
@@ -47,25 +60,16 @@ export async function measureScenario({ createHandler }: Challenger): Promise<vo
   if (!scenario) fail(`unknown battle scenario: ${id}`);
 
   const url = `http://localhost${scenario.target.path}`;
-  const init: RequestInit = {
-    method: scenario.target.method,
-    headers: scenario.target.headers,
-  };
-  const freshInit: RequestInit | undefined =
-    scenario.target.body !== undefined
-      ? { ...init, body: scenario.target.body }
-      : undefined;
+  const init = inProcessInit(scenario.target);
+  // A body can be read only once, so requests with one are rebuilt every time.
+  const freshInit = scenario.target.body === undefined ? undefined : init;
 
   try {
     const handler = await createHandler(scenario.spec);
 
     const gate = async (target: BattleTarget): Promise<Response> =>
       handler(
-        new Request(`http://localhost${target.path}`, {
-          method: target.method,
-          headers: target.headers,
-          body: target.body,
-        }),
+        new Request(`http://localhost${target.path}`, inProcessInit(target)),
       );
     const failure =
       (await checkExpectation(scenario, gate)) ??

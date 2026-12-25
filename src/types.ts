@@ -4,8 +4,8 @@ import type { Burger } from 'burger-api';
 export interface Target {
   method: string;
   path: string;
-  body?: string;
-  headers?: Record<string, string>;
+  body?: string | undefined;
+  headers?: Record<string, string> | undefined;
 }
 
 /**

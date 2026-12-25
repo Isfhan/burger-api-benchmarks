@@ -1,10 +1,9 @@
 /**
- * runExamples(app) — walks every route's `meta.examples` and executes each
- * example against the in-process app.invoke() path. Used by `hyper test`
- * and directly inside consumer test files (see @hyper/testing).
+ * `runExamples(api)` — execute every route's `meta.examples` via standalone `invoke()`.
  */
 
-import type { HttpMethod, HyperApp, RouteExample } from "./types.ts"
+import { type AppLike, type HttpMethod, type RouteExample, resolveApp } from "../types.ts"
+import { invoke } from "./invoke.ts"
 
 export interface ExampleResult {
   readonly route: string
@@ -17,17 +16,18 @@ export interface ExampleResult {
   readonly error?: string
 }
 
-export async function runExamples(app: HyperApp): Promise<readonly ExampleResult[]> {
+export async function runExamples(api: AppLike): Promise<readonly ExampleResult[]> {
+  const resolved = resolveApp(api)
   const out: ExampleResult[] = []
-  for (const route of app.routeList) {
-    const examples = route.meta.examples as readonly RouteExample[] | undefined
+  for (const r of resolved.routeList) {
+    const examples = r.meta.examples as readonly RouteExample[] | undefined
     if (!examples || examples.length === 0) continue
     for (const ex of examples) {
       const expected = ex.output?.status
       try {
-        const result = await app.invoke({
-          method: route.method as HttpMethod,
-          path: route.path,
+        const result = await invoke(resolved, {
+          method: r.method as HttpMethod,
+          path: r.path,
           ...(ex.input?.params && { params: ex.input.params as Record<string, string> }),
           ...(ex.input?.query && { query: ex.input.query }),
           ...(ex.input?.body !== undefined && { body: ex.input.body }),
@@ -43,8 +43,8 @@ export async function runExamples(app: HyperApp): Promise<readonly ExampleResult
             ? true
             : JSON.stringify(result.data) === JSON.stringify(ex.output.body)
         out.push({
-          route: route.path,
-          method: route.method,
+          route: r.path,
+          method: r.method,
           example: ex.name,
           ok: statusOk && bodyOk,
           status: result.status,
@@ -53,8 +53,8 @@ export async function runExamples(app: HyperApp): Promise<readonly ExampleResult
         })
       } catch (e) {
         out.push({
-          route: route.path,
-          method: route.method,
+          route: r.path,
+          method: r.method,
           example: ex.name,
           ok: false,
           status: 0,

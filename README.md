@@ -100,10 +100,10 @@ Measured on 2026-12-25 on Windows, Intel Core i5-14400F, Bun 1.5.0, BurgerAPI 1.
 | Column | Package | Version |
 |---|---|---|
 | BurgerAPI | `burger-api` (your local working copy, linked) | current `main` |
-| Elysia 2 | `elysia2` → `npm:elysia@2.0.0-rc.9` | 2.0.0-rc.9 |
-| Hono 5 | `hono5` → `npm:hono@5.0.3` | 5.0.3 |
-| Hyper | vendored in `battle/vendor/hyper` | 1.0.0 |
-| Hyper (minimal) | same, with `MINIMAL_SECURITY` | 1.0.0 |
+| Elysia 2 | `elysia2` → `npm:elysia@2.0.0-rc.13` | 2.0.0-rc.13 |
+| Hono 5 | `hono5` → `npm:hono@5.0.5` | 5.0.5 |
+| Hyper | vendored in `battle/vendor/hyper` | 1.5.1 |
+| Hyper (minimal) | same, with `MINIMAL_SECURITY` | 1.5.1 |
 
 To bump a version, edit `package.json` and run `bun install`. Hyper is not an npm
 package; see [battle/vendor/hyper](battle/vendor/hyper/README.md).

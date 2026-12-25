@@ -10,11 +10,11 @@ import { CONTESTANT_ORDER, CONTESTANT_LABEL, type ContestantName } from './types
 const VALID_PROFILES = ['default', 'quick', 'ci', 'full'];
 
 interface CliOptions {
-  selector?: string;
+  selector?: string | undefined;
   profile: string;
   runs: number;
   seed: number;
-  targets?: ContestantName[];
+  targets?: ContestantName[] | undefined;
   pin: boolean;
   aot: boolean;
 }
