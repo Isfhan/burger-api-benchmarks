@@ -35,32 +35,32 @@ It has three tools:
 ## Latest results
 
 <!-- RESULTS:START -->
-Measured on 2026-12-25 on Windows, Intel Core i5-14400F, Bun 1.5.0, BurgerAPI 1.0.0-beta.9 (`7264328`). 3 runs per contestant, server and load generator on separate CPUs (server 0-3 · client 4-15). Differences under about 3% are within run-to-run noise. Full tables with latency, startup and memory: [battle report](reports/battle/2026-12-25-1749/summary.md). That report also covers frameworks that have since been removed from the battle.
+Measured on 2026-12-25 on Windows, Intel Core i5-14400F, Bun 1.5.0, BurgerAPI 1.0.0-beta.11 (`47011b5`). 3 runs per contestant, server and load generator on separate CPUs (server 0-3 · client 4-15). Differences under about 3% are within run-to-run noise. Full tables with latency, startup and memory: [battle report](reports/battle/2026-12-26-0004/summary.md).
 
 **HTTP battle** (requests per second over real HTTP, average of 9 scenarios, higher is better)
 
 | Framework | req/s | vs fastest | Scenario wins |
 |---|---:|---:|---:|
-| Hyper (minimal) | 119,462 | — | 6 |
-| Elysia 2 | 117,148 | -1.9% | 3 |
-| **BurgerAPI** | 116,519 | -2.5% | 0 |
-| Hono 5 | 109,662 | -8.2% | 0 |
-| Hyper | 107,906 | -9.7% | 0 |
+| Elysia 2 | 120,208 | — | 4 |
+| Hyper (minimal) | 119,391 | -0.7% | 5 |
+| **BurgerAPI** | 118,963 | -1.0% | 0 |
+| Hyper | 109,612 | -8.8% | 0 |
+| Hono 5 | 109,319 | -9.1% | 0 |
 
 <details>
 <summary>Per scenario (req/s, best in bold)</summary>
 
 | Scenario | BurgerAPI | Elysia 2 | Hono 5 | Hyper | Hyper (minimal) |
 |---|---:|---:|---:|---:|---:|
-| routing/static | 121,217 | 119,975 | 116,020 | 114,018 | **129,107** |
-| routing/param | 122,578 | 117,233 | 110,501 | 112,454 | **125,762** |
-| routing/many-routes | 110,002 | **116,045** | 102,973 | 100,756 | 112,806 |
-| json/echo | 120,679 | 122,461 | 114,039 | 109,671 | **127,456** |
-| validation/body | 104,618 | 103,354 | 98,354 | 100,475 | **104,737** |
-| request/query | 118,249 | **118,900** | 110,068 | 107,060 | 118,286 |
-| hooks/auth | 108,699 | 111,526 | 106,660 | 108,558 | **120,040** |
-| errors/not-found | 123,342 | **125,620** | 112,020 | 101,310 | 113,437 |
-| response/text | 119,291 | 119,220 | 116,327 | 116,856 | **123,527** |
+| routing/static | 124,723 | 126,319 | 114,927 | 113,375 | **126,884** |
+| routing/param | 122,220 | 123,362 | 111,762 | 110,991 | **125,223** |
+| routing/many-routes | 116,023 | **118,124** | 107,621 | 105,076 | 114,621 |
+| json/echo | 124,706 | 126,128 | 113,714 | 111,336 | **126,750** |
+| validation/body | 102,276 | **106,624** | 96,604 | 100,855 | 103,625 |
+| request/query | 118,759 | **119,060** | 108,494 | 108,590 | 117,776 |
+| hooks/auth | 118,270 | 115,561 | 103,266 | 109,232 | **118,770** |
+| errors/not-found | 121,528 | **123,001** | 111,317 | 111,070 | 115,850 |
+| response/text | 122,159 | 123,689 | 116,172 | 115,980 | **125,017** |
 
 </details>
 <!-- RESULTS:END -->
