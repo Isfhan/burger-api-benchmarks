@@ -84,7 +84,7 @@ export function buildApp(spec: BattleRouteSpec): Hono {
 export function createApp(spec: BattleRouteSpec): FrameworkApp {
   const app = buildApp(spec);
 
-  let server: { fetch: typeof app.fetch; stop: () => void } | undefined;
+  let server: { stop: () => void } | undefined;
   return {
     start(port: number) {
       server = Bun.serve({ port, fetch: app.fetch });
