@@ -59,8 +59,8 @@ export const CONTESTANT_LABEL: Record<ContestantName, string> = {
   burger: 'BurgerAPI',
   elysia2: 'Elysia 2',
   hono5: 'Hono 5',
-  hyper: 'Hyper',
-  hyperMin: 'Hyper (minimal)',
+  hyper: 'Hyper (default)',
+  hyperMin: 'Hyper (fewer safety checks)',
 };
 
 /** A validator used by a contestant, footnoted in the report. */
