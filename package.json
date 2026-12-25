@@ -15,8 +15,8 @@
   },
   "dependencies": {
     "burger-api": "link:burger-api",
-    "elysia2": "npm:elysia@2.0.0-rc.9",
-    "hono5": "npm:hono@5.0.3",
+    "elysia2": "npm:elysia@2.0.0-rc.13",
+    "hono5": "npm:hono@5.0.5",
     "zod": "^4.6.7"
   },
   "devDependencies": {

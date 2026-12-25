@@ -8,8 +8,8 @@ export interface FrameworkApp {
 export interface BattleTarget {
   method: string;
   path: string;
-  body?: string;
-  headers?: Record<string, string>;
+  body?: string | undefined;
+  headers?: Record<string, string> | undefined;
 }
 
 /**
@@ -80,11 +80,11 @@ export const CONTESTANT_VALIDATOR: Record<ContestantName, string> = {
 export interface BattleExpectation {
   status: number;
   /** Prefix match against the `content-type` response header. */
-  contentType?: string;
+  contentType?: string | undefined;
   /** Exact JSON body (deep equality). */
   json?: unknown;
   /** Exact text body. */
-  text?: string;
+  text?: string | undefined;
 }
 
 /** Invalid request probe for validation scenarios (must be rejected). */
@@ -106,7 +106,7 @@ export interface BattleScenario {
   spec: BattleRouteSpec;
   target: BattleTarget;
   expect: BattleExpectation;
-  invalidProbe?: BattleInvalidProbe;
+  invalidProbe?: BattleInvalidProbe | undefined;
 }
 
 /**

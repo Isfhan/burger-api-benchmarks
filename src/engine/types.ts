@@ -3,8 +3,8 @@ import type { Metrics } from '../types';
 export interface EngineRunOptions {
   url: string;
   method: string;
-  body?: string;
-  headers?: Record<string, string>;
+  body?: string | undefined;
+  headers?: Record<string, string> | undefined;
   connections: number;
   durationSec: number;
   timeoutSec: number;

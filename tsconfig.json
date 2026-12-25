@@ -11,6 +11,8 @@
     "verbatimModuleSyntax": true,
     "noEmit": true,
     "strict": true,
+    // Hyper's source needs it, and `bun compile` checks it too.
+    "exactOptionalPropertyTypes": true,
     "skipLibCheck": true,
     "noUncheckedIndexedAccess": false,
     "noFallthroughCasesInSwitch": true

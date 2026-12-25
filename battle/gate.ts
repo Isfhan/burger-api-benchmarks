@@ -1,5 +1,14 @@
 import type { BattleScenario, BattleTarget } from './types';
 
+/** The `fetch` options for a target. */
+export function requestInit(target: BattleTarget): RequestInit {
+  return {
+    method: target.method,
+    ...(target.headers && { headers: target.headers }),
+    ...(target.body !== undefined && { body: target.body }),
+  };
+}
+
 /**
  * Performs one request for the correctness gate and returns its response.
  * The HTTP battle passes a `fetch()`-based implementation; the overhead

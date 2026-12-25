@@ -1,7 +1,7 @@
 import type { BenchConfig, Metrics, ReportMeta } from '../src/types';
 import type { BenchmarkEngine } from '../src/engine/types';
 import { getEngine } from '../src/engine';
-import { checkExpectation, checkInvalidProbe } from './gate';
+import { checkExpectation, checkInvalidProbe, requestInit } from './gate';
 import { compileContestants, type CompiledContestants } from './compile';
 import {
   BUILD_LABEL,
@@ -22,11 +22,11 @@ export interface BattleRunOptions {
   runs: number;
   seed: number;
   /** Contestants to run. Defaults to all of them. */
-  targets?: ContestantName[];
+  targets?: ContestantName[] | undefined;
   /** Also run every contestant as a compiled executable. */
-  aot?: boolean;
+  aot?: boolean | undefined;
   /** Server/load-generator CPU split. Unpinned when absent. */
-  pin?: PinPlan;
+  pin?: PinPlan | undefined;
 }
 
 /** One measured result for a single contestant of a battle scenario. */
@@ -37,11 +37,11 @@ export interface BattleResult {
   contestant: ContestantName;
   build: BuildMode;
   run: number;
-  metrics?: Metrics;
-  startupMs?: number;
-  rssBytes?: number;
+  metrics?: Metrics | undefined;
+  startupMs?: number | undefined;
+  rssBytes?: number | undefined;
   failed: boolean;
-  reason?: string;
+  reason?: string | undefined;
 }
 
 /** Everything a battle run produced: results, plus the noise-control settings. */
@@ -50,7 +50,7 @@ export interface BattleOutcome {
   seed: number;
   runs: number;
   /** CPU split label when pinned. */
-  pin?: string;
+  pin?: string | undefined;
 }
 
 /** Deterministic PRNG (mulberry32) so `--seed N` reproduces the run order. */
@@ -143,11 +143,7 @@ async function checkExpectationOverHttp(
   url: string,
 ): Promise<string | null> {
   return checkExpectation(scenario, (target) =>
-    fetch(url, {
-      method: target.method,
-      headers: target.headers,
-      body: target.body,
-    }),
+    fetch(url, requestInit(target)),
   );
 }
 
@@ -157,11 +153,7 @@ async function checkInvalidProbeOverHttp(
   url: string,
 ): Promise<string | null> {
   return checkInvalidProbe(scenario, (target) =>
-    fetch(url, {
-      method: target.method,
-      headers: target.headers,
-      body: target.body,
-    }),
+    fetch(url, requestInit(target)),
   );
 }
 
