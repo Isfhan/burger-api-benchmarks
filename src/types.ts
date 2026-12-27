@@ -20,6 +20,8 @@ export interface Scenario {
   targets: Target[];
 }
 
+export type StatusClass = '1xx' | '2xx' | '3xx' | '4xx' | '5xx';
+
 /** Parsed timing/throughput metrics for one benchmark target. */
 export interface Metrics {
   requestsPerSec: number;
@@ -29,7 +31,12 @@ export interface Metrics {
   p99Ms: number;
   throughputMBs: number;
   totalRequests: number;
+  /** 4xx and 5xx responses. */
   errors: number;
+  /** Responses per status class. Missing in older reports. */
+  statusCounts?: Record<StatusClass, number> | undefined;
+  /** Requests that got no response: refused, closed or timed out. */
+  dropped?: number | undefined;
 }
 
 /** One measured result (scenario + target + metrics + raw output). */

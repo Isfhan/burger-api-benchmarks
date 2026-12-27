@@ -2,6 +2,7 @@ import type { ReportMeta } from '../src/types';
 import type { BattleOutcome, BattleResult } from './runner';
 import type { FrameworkVersions } from './versions';
 import { renderComparisonRows } from './comparison';
+import { compareRuns, fastestGroup, mean, overallRuns, scenarioRuns } from './stats';
 import {
   CONTESTANT_ORDER,
   CONTESTANT_LABEL,
@@ -20,17 +21,11 @@ interface Cell {
   p99Mean: number;
   startupMean: number;
   rssMeanBytes: number;
-  errors: number;
 }
 
 interface ScenarioRow {
   id: string;
   cells: Map<ContestantName, Cell>;
-}
-
-function mean(values: number[]): number {
-  if (values.length === 0) return 0;
-  return values.reduce((sum, value) => sum + value, 0) / values.length;
 }
 
 function fmtInt(value: number): string {
@@ -87,25 +82,19 @@ function buildRows(results: BattleResult[]): ScenarioRow[] {
         p99Mean: mean(p99),
         startupMean: mean(startup),
         rssMeanBytes: mean(rss),
-        errors: measured.reduce((sum, r) => sum + r.metrics!.errors, 0),
       });
     }
     return { id, cells };
   });
 }
 
-function winnerOf(row: ScenarioRow): ContestantName | undefined {
-  let winner: ContestantName | undefined;
-  let best = -1;
-  for (const contestant of CONTESTANT_ORDER) {
-    const cell = row.cells.get(contestant);
-    if (!cell || cell.failed) continue;
-    if (cell.reqPerSecMean > best) {
-      best = cell.reqPerSecMean;
-      winner = contestant;
-    }
-  }
-  return winner;
+/** The fastest contestant, or all of them when the runs cannot separate them. */
+function fmtFastest(results: BattleResult[], scenarioId: string, runs: number): string {
+  if (runs < 2) return 'needs more runs';
+  const group = fastestGroup(scenarioRuns(results, scenarioId));
+  if (group.length === 0) return '—';
+  const names = group.map((c) => CONTESTANT_LABEL[c]).join(', ');
+  return group.length > 1 ? `tie: ${names}` : names;
 }
 
 function renderTable(header: string[], rows: string[][]): string {
@@ -114,23 +103,20 @@ function renderTable(header: string[], rows: string[][]): string {
   );
 }
 
-function buildThroughputTable(rows: ScenarioRow[], runs: number): string {
+function buildThroughputTable(results: BattleResult[], rows: ScenarioRow[], runs: number): string {
   const header = [
     'Scenario',
     ...CONTESTANT_ORDER.map((c) => CONTESTANT_LABEL[c]),
-    'Winner',
+    'Fastest',
   ];
-  const body = rows.map((row) => {
-    const winner = winnerOf(row);
-    return [
-      row.id,
-      ...CONTESTANT_ORDER.map((c) => {
-        const cell = row.cells.get(c);
-        return cell ? fmtReqPerSec(cell, runs) : '—';
-      }),
-      winner ? CONTESTANT_LABEL[winner] : '—',
-    ];
-  });
+  const body = rows.map((row) => [
+    row.id,
+    ...CONTESTANT_ORDER.map((c) => {
+      const cell = row.cells.get(c);
+      return cell ? fmtReqPerSec(cell, runs) : '—';
+    }),
+    fmtFastest(results, row.id, runs),
+  ]);
   return renderTable(header, body);
 }
 
@@ -178,40 +164,36 @@ function buildMemoryTable(rows: ScenarioRow[]): string {
   return renderTable(header, body);
 }
 
-function buildOverallAverage(rows: ScenarioRow[]): string {
-  const lines: string[] = [];
-  for (const contestant of CONTESTANT_ORDER) {
-    const cells = rows
-      .map((row) => row.cells.get(contestant))
-      .filter((cell): cell is Cell => cell !== undefined && !cell.failed);
-    if (cells.length === 0) continue;
-    const avg = mean(cells.map((cell) => cell.reqPerSecMean));
-    const wins = rows.filter((row) => winnerOf(row) === contestant).length;
-    lines.push(
-      `${CONTESTANT_LABEL[contestant]}: ${fmtInt(avg)} req/s (${wins} win${wins === 1 ? '' : 's'} of ${rows.length})`,
-    );
-  }
-  return lines.join('  \n');
+function buildOverallAverage(results: BattleResult[]): string {
+  const { values, scenarios } = overallRuns(results);
+  if (scenarios.length === 0) return 'No scenario passed for every contestant.';
+  const group = fastestGroup(values);
+  const fastest = group[0] && values.get(group[0])!;
+  const rows = [...values]
+    .sort((a, b) => mean(b[1]) - mean(a[1]))
+    .map(([name, runs]) => {
+      let versus = '—';
+      if (fastest && runs !== fastest) {
+        const { diff, margin } = compareRuns(runs, fastest);
+        const range = Number.isFinite(margin) ? ` ± ${margin.toFixed(1)}` : '';
+        versus = `${diff > 0 ? '+' : ''}${diff.toFixed(1)}%${range}`;
+      }
+      return [CONTESTANT_LABEL[name], `${fmtInt(mean(runs))} req/s`, versus];
+    });
+  return renderTable(['Contestant', 'Average', 'vs fastest framework'], rows);
 }
 
-function buildErrorsSection(results: BattleResult[]): string {
-  const rows = results.filter(
-    (r) =>
-      !r.failed &&
-      r.metrics &&
-      r.metrics.errors > 0 &&
-      r.scenarioId !== 'errors/not-found',
-  );
-  if (rows.length === 0) {
-    return 'None. Bombardier reported no non-2xx responses outside the expected 404 scenario.';
-  }
+function buildDroppedSection(results: BattleResult[]): string {
+  const rows = results.filter((r) => (r.metrics?.dropped ?? 0) > 0);
+  if (rows.length === 0) return 'None. Every request got a response.';
   return renderTable(
-    ['Scenario', 'Contestant', 'Run', 'Non-2xx'],
+    ['Scenario', 'Contestant', 'Run', 'Dropped', 'Answered'],
     rows.map((r) => [
       r.scenarioId,
       CONTESTANT_LABEL[r.contestant] + (r.build === 'aot' ? ' (compiled)' : ''),
       String(r.run + 1),
-      r.metrics!.errors.toLocaleString('en-US'),
+      fmtInt(r.metrics!.dropped!),
+      fmtInt(r.metrics!.totalRequests),
     ]),
   );
 }
@@ -223,15 +205,15 @@ function buildFailuresSection(results: BattleResult[]): string {
       (r) =>
         `- ${r.scenarioId} · ${CONTESTANT_LABEL[r.contestant]}${r.build === 'aot' ? ' (compiled)' : ''}: run ${r.run + 1}: ${r.reason ?? 'failed'}`,
     );
-  return lines.length ? lines.join('\n') : 'None. Every contestant passed the correctness gate.';
+  return lines.length ? lines.join('\n') : 'None. Every contestant passed.';
 }
 
 /** The four metric tables and the overall average for one build mode. */
-function renderTables(rows: ScenarioRow[], runs: number): string {
-  const scenarioLabel = rows.length === 1 ? '1 scenario' : `${rows.length} scenarios`;
+function renderTables(results: BattleResult[], runs: number): string {
+  const rows = buildRows(results);
   return `## Throughput (requests/sec, higher is better)
 
-${buildThroughputTable(rows, runs)}
+${buildThroughputTable(results, rows, runs)}
 
 ## Latency p99 (ms, lower is better)
 
@@ -245,9 +227,9 @@ ${buildStartupTable(rows)}
 
 ${buildMemoryTable(rows)}
 
-## Overall average (mean across all ${scenarioLabel})
+## Overall average (scenarios every contestant passed)
 
-${buildOverallAverage(rows)}`;
+${buildOverallAverage(results)}`;
 }
 
 /**
@@ -284,7 +266,7 @@ export function renderBattleReport(
   versions: FrameworkVersions,
 ): string {
   const compared = outcome.results.some((r) => r.build === 'aot');
-  const jitRows = buildRows(outcome.results.filter((r) => r.build === 'jit'));
+  const jit = outcome.results.filter((r) => r.build === 'jit');
   const sections = compared
     ? `## Normal vs compiled
 
@@ -292,12 +274,12 @@ ${renderBuildComparison(outcome.results)}
 
 # Normal (\`bun file.ts\`)
 
-${renderTables(jitRows, outcome.runs)}
+${renderTables(jit, outcome.runs)}
 
 # Compiled (\`bun compile\`)
 
-${renderTables(buildRows(outcome.results.filter((r) => r.build === 'aot')), outcome.runs)}`
-    : renderTables(jitRows, outcome.runs);
+${renderTables(outcome.results.filter((r) => r.build === 'aot'), outcome.runs)}`
+    : renderTables(jit, outcome.runs);
   const runsLabel = outcome.runs === 1 ? '1 run' : `${outcome.runs} runs`;
 
   return `# BurgerAPI Battle — Framework Comparison
@@ -307,7 +289,7 @@ _Generated ${meta.date} · profile \`${meta.profile}\` · ${runsLabel} · seed $
 **Environment:** ${meta.os}/${meta.arch} · ${meta.cpu} (${meta.cores} cores) · ${meta.memory}
 **Frameworks:** BurgerAPI ${meta.burgerApiVersion} (${meta.burgerApiCommit}, ${meta.burgerApiDirty ? 'dirty' : 'clean'}) · Elysia 2 ${versions.elysia2} · Hono 5 ${versions.hono5} · Hyper ${versions.hyper}
 **Validators:** ${CONTESTANT_ORDER.map((c) => `${CONTESTANT_LABEL[c]} — ${CONTESTANT_VALIDATOR[c]}`).join('; ')}
-**Correctness gate:** each contestant was probed once before warm-up; status, content-type and body had to match the expected response. A \`FAIL\` cell was not measured.
+**Correctness gate:** each contestant was probed once before warm-up and had to return the expected response. During the load, any wrong status, or more than 0.1% dropped requests, also shows as \`FAIL\`.
 **Runtime note:** all frameworks were run on Bun.
 **Noise control:** contestant order was shuffled per scenario with a seeded
 Fisher-Yates shuffle (seed ${outcome.seed}); each cell is the mean of ${runsLabel}
@@ -315,11 +297,11 @@ with the req/s min–max spread shown in parentheses.
 ${outcome.pin ? `**CPU pinning:** ${outcome.pin} (logical CPUs).\n` : ''}
 ${sections}
 
-## Non-2xx responses
+## Dropped requests
 
-${buildErrorsSection(outcome.results)}
+${buildDroppedSection(outcome.results)}
 
-## Failed correctness checks
+## Failed checks
 
 ${buildFailuresSection(outcome.results)}
 
@@ -329,11 +311,15 @@ Each scenario implements an identical route shape in every framework, so the
 difference is framework overhead, not application logic. The same Bombardier load
 settings (connections, duration, warm-up) were applied to every contestant.
 
+A tie means the runs cannot separate the contestants: with 95% confidence, the
+difference could be zero. "±" is that 95% range.
+
+> Plain Bun is \`Bun.serve\` with no framework. It shows the limit, so it is not ranked.
 > Elysia 2 is a release candidate.
 > Hyper sends six security headers, checks for method overrides and arms a
-> handler timeout by default. "Hyper (fewer safety checks)" is the same
-> version with its \`MINIMAL_SECURITY\` preset, which turns those off. Hyper calls it
-> "Hyper (minimal)".
+> handler timeout by default. The others do none of this by default. "Hyper
+> (minimal)" is the same version with its \`MINIMAL_SECURITY\` preset, which turns
+> those off.
 `;
 }
 

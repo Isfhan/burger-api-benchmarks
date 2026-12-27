@@ -33,7 +33,8 @@ export type ContestantName =
   | 'elysia2'
   | 'hono5'
   | 'hyper'
-  | 'hyperMin';
+  | 'hyperMin'
+  | 'bun';
 
 /**
  * How a contestant is run: `jit` is `bun file.ts`, `aot` is an executable made
@@ -53,6 +54,7 @@ export const CONTESTANT_ORDER: ContestantName[] = [
   'hono5',
   'hyper',
   'hyperMin',
+  'bun',
 ];
 
 export const CONTESTANT_LABEL: Record<ContestantName, string> = {
@@ -60,7 +62,8 @@ export const CONTESTANT_LABEL: Record<ContestantName, string> = {
   elysia2: 'Elysia 2',
   hono5: 'Hono 5',
   hyper: 'Hyper (default)',
-  hyperMin: 'Hyper (fewer safety checks)',
+  hyperMin: 'Hyper (minimal)',
+  bun: 'Plain Bun',
 };
 
 /** A validator used by a contestant, footnoted in the report. */
@@ -70,6 +73,7 @@ export const CONTESTANT_VALIDATOR: Record<ContestantName, string> = {
   hono5: '`hono/validator` with Zod `safeParse`',
   hyper: 'Zod `{ body: z.object(...) }`',
   hyperMin: 'Zod `{ body: z.object(...) }`',
+  bun: 'Zod `safeParse` in the handler',
 };
 
 /**

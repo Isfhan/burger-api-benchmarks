@@ -1,5 +1,5 @@
 import type { BenchmarkEngine, EngineRunOptions, EngineRunResult } from './types';
-import type { Metrics } from '../types';
+import type { Metrics, StatusClass } from '../types';
 
 function toMs(value: number, unit: string): number {
   switch (unit.toLowerCase()) {
@@ -32,8 +32,8 @@ function parseMetrics(raw: string): Metrics {
   const tp = raw.match(/Throughput:\s+([\d.]+)\s*MB\/s/i);
   const throughputMBs = tp ? parseFloat(tp[1]) : 0;
 
-  let totalRequests = 0;
-  let errors = 0;
+  const statusCounts: Record<StatusClass, number> = { '1xx': 0, '2xx': 0, '3xx': 0, '4xx': 0, '5xx': 0 };
+  let dropped = 0;
   const codes = raw.match(/HTTP codes:\s*([\s\S]*?)(?:\n\s*\n|$)/i);
   if (codes) {
     const block = codes[1];
@@ -41,8 +41,8 @@ function parseMetrics(raw: string): Metrics {
       const mm = block.match(new RegExp(`${label}\\s*-\\s*([\\d,]+)`, 'i'));
       return mm ? parseInt(mm[1].replace(/,/g, ''), 10) : 0;
     };
-    totalRequests = sum('1xx') + sum('2xx') + sum('3xx') + sum('4xx') + sum('5xx');
-    errors = sum('4xx') + sum('5xx');
+    for (const name of Object.keys(statusCounts) as StatusClass[]) statusCounts[name] = sum(name);
+    dropped = sum('others');
   }
 
   return {
@@ -52,8 +52,10 @@ function parseMetrics(raw: string): Metrics {
     p95Ms: +(pct['95'] ?? 0).toFixed(3),
     p99Ms: +(pct['99'] ?? 0).toFixed(3),
     throughputMBs: +throughputMBs.toFixed(2),
-    totalRequests,
-    errors,
+    totalRequests: Object.values(statusCounts).reduce((a, b) => a + b, 0),
+    errors: statusCounts['4xx'] + statusCounts['5xx'],
+    statusCounts,
+    dropped,
   };
 }
 

@@ -1,7 +1,7 @@
 import type { BenchConfig, Metrics, ReportMeta } from '../src/types';
 import type { BenchmarkEngine } from '../src/engine/types';
 import { getEngine } from '../src/engine';
-import { checkExpectation, checkInvalidProbe, requestInit } from './gate';
+import { checkExpectation, checkInvalidProbe, checkLoad, requestInit } from './gate';
 import { compileContestants, type CompiledContestants } from './compile';
 import {
   BUILD_LABEL,
@@ -332,6 +332,12 @@ export async function runBattle(
             durationSec: config.durationSec,
             timeoutSec: config.timeoutSec,
           });
+
+          const loadFailure = checkLoad(scenario, metrics);
+          if (loadFailure) {
+            recordFailure(loadFailure, startupMs);
+            continue;
+          }
 
           const rssBytes = await readRss(child, stream);
           results.push({

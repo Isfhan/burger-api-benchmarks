@@ -84,6 +84,10 @@ jobs:
         run: bun run typecheck
         working-directory: ${{ env.BENCHMARKS_DIR }}
 
+      - name: Tests
+        run: bun run test
+        working-directory: ${{ env.BENCHMARKS_DIR }}
+
       - name: Core benchmark suite (ci profile)
         run: bun run bench --profile ci
         working-directory: ${{ env.BENCHMARKS_DIR }}

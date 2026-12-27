@@ -35,32 +35,34 @@ It has three tools:
 ## Latest results
 
 <!-- RESULTS:START -->
-Measured on 2026-12-26 on Windows, Intel Core i5-14400F, Bun 1.5.0, BurgerAPI 1.0.0-beta.13 (`f2cb495`). 3 runs per contestant, server and load generator on separate CPUs (server 0-3 · client 4-15). One test can move by about 3% between runs, so look at the average first. Full tables with latency, startup and memory: [battle report](reports/battle/2026-12-26-0214/summary.md).
+Measured on 2026-12-26 on Windows, Intel Core i5-14400F, Bun 1.5.0, BurgerAPI 1.0.0-beta.13 (`f2cb495`). 3 runs per contestant, server and load generator on separate CPUs (server 0-3 · client 4-15). The same test moved by 1.7% between runs in the middle case and 6.5% in the worst. Full tables with latency, startup and memory: [battle report](reports/battle/2026-12-26-0214/summary.md).
 
 **HTTP battle** (requests per second over real HTTP, average of 9 scenarios, higher is better)
 
-| Framework | req/s | vs fastest | Scenario wins |
-|---|---:|---:|---:|
-| Elysia 2 | 121,219 | — | 3 |
-| Hyper (fewer safety checks) | 120,770 | -0.4% | 6 |
-| **BurgerAPI** | 120,490 | -0.6% | 0 |
-| Hyper (default) | 110,434 | -8.9% | 0 |
-| Hono 5 | 110,049 | -9.2% | 0 |
+| Framework | req/s | Slowest to fastest run | vs fastest | Result |
+|---|---:|---:|---:|---|
+| Elysia 2 | 121,219 | 120,827 to 121,899 | — | tie for fastest |
+| Hyper (minimal) | 120,770 | 120,330 to 121,445 | -0.4% ± 1.9 | tie for fastest |
+| **BurgerAPI** | 120,490 | 119,619 to 121,150 | -0.6% ± 2.8 | tie for fastest |
+| Hyper (default) | 110,434 | 110,314 to 110,513 | -8.9% ± 1.1 | slower |
+| Hono 5 | 110,049 | 109,694 to 110,412 | -9.2% ± 1.4 | slower |
+
+"±" is the 95% range. A tie means the runs cannot separate the frameworks: the real difference could be zero.
 
 <details>
-<summary>Per scenario (req/s, best in bold)</summary>
+<summary>Per scenario (req/s, bold = fastest or tied for it)</summary>
 
-| Scenario | BurgerAPI | Elysia 2 | Hono 5 | Hyper (default) | Hyper (fewer safety checks) |
+| Scenario | BurgerAPI | Elysia 2 | Hono 5 | Hyper (default) | Hyper (minimal) |
 |---|---:|---:|---:|---:|---:|
-| routing/static | 126,845 | 127,090 | 116,288 | 114,051 | **128,551** |
-| routing/param | 124,026 | 125,407 | 112,276 | 112,225 | **125,457** |
-| routing/many-routes | 116,891 | **118,696** | 106,833 | 105,379 | 118,193 |
-| json/echo | 125,424 | 126,526 | 115,040 | 112,340 | **126,835** |
-| validation/body | 105,567 | 105,216 | 97,699 | 104,145 | **105,795** |
-| request/query | 120,172 | 121,022 | 110,025 | 108,835 | **121,767** |
-| hooks/auth | 119,746 | 118,554 | 105,845 | 110,417 | **120,068** |
+| routing/static | **126,845** | **127,090** | 116,288 | 114,051 | **128,551** |
+| routing/param | **124,026** | **125,407** | 112,276 | 112,225 | **125,457** |
+| routing/many-routes | **116,891** | **118,696** | 106,833 | 105,379 | **118,193** |
+| json/echo | **125,424** | **126,526** | 115,040 | 112,340 | **126,835** |
+| validation/body | **105,567** | **105,216** | 97,699 | **104,145** | **105,795** |
+| request/query | **120,172** | **121,022** | 110,025 | 108,835 | **121,767** |
+| hooks/auth | **119,746** | **118,554** | 105,845 | 110,417 | **120,068** |
 | errors/not-found | 122,016 | **124,424** | 110,385 | 110,208 | 116,938 |
-| response/text | 123,722 | **124,030** | 116,052 | 116,309 | 123,331 |
+| response/text | **123,722** | **124,030** | 116,052 | 116,309 | **123,331** |
 
 </details>
 <!-- RESULTS:END -->
@@ -69,10 +71,17 @@ Measured on 2026-12-26 on Windows, Intel Core i5-14400F, Bun 1.5.0, BurgerAPI 1.
 
 - **Same route shape.** Every contestant implements the same `BattleRouteSpec`
   for each scenario, so the difference is framework overhead, not app code.
-- **Correctness first.** Before warm-up, each contestant must return the exact
-  status, `content-type` and body the scenario expects. Validation scenarios
-  must also reject a bad body with a 4xx. A wrong answer shows as `FAIL` and is
-  never measured.
+- **Correctness first.** Before warm-up, each contestant must return the
+  expected status, `content-type` and body. The 404 scenario checks only the
+  status, because each framework has its own 404 body. Validation scenarios must
+  also reject a bad body with a 4xx. A wrong answer shows as `FAIL`.
+- **Checked under load too.** Any response with the wrong kind of status, or more
+  than 0.1% dropped requests, also shows as `FAIL`. Smaller numbers of dropped
+  requests are listed in the report.
+- **Ties are called ties.** Frameworks are compared run by run. When the
+  difference could be zero (95% confidence), the result is a tie.
+- **Plain Bun as the limit.** `Bun.serve` without a framework runs the same
+  scenarios. It shows how much speed is left to win, and it is not ranked.
 - **Fresh process per contestant.** Each server (and each overhead run) starts in
   its own process and loads only its own framework, so neither JIT state nor
   startup time and memory leak between frameworks.
@@ -87,10 +96,11 @@ Measured on 2026-12-26 on Windows, Intel Core i5-14400F, Bun 1.5.0, BurgerAPI 1.
   Hono uses Zod through its validator, Hyper uses a Zod route schema.
 - **Defaults and bare mode.** Hyper adds security headers and request checks by
   default, which costs throughput. It runs twice: with its defaults, and with
-  its `MINIMAL_SECURITY` preset, which does about the same work as the others. A
-  new Hyper app uses the defaults.
+  its `MINIMAL_SECURITY` preset, called "Hyper (minimal)". The other frameworks do
+  not add these checks by default either. A new Hyper app uses the defaults.
 - **Same bind address.** Every server uses Bun's default address. On Windows,
-  binding `0.0.0.0` alone costs about 20%.
+  binding `0.0.0.0` alone costs about 20%. Hyper's own `listen()` does that in
+  production, so we start Hyper with `Bun.serve` instead, which helps it here.
 - **Same runtime.** Everything runs on Bun.
 - **Versions in every report.** Installed versions are read from `node_modules`
   at runtime and printed in the header, along with the BurgerAPI commit, Bun
@@ -104,7 +114,8 @@ Measured on 2026-12-26 on Windows, Intel Core i5-14400F, Bun 1.5.0, BurgerAPI 1.
 | Elysia 2 | `elysia2` → `npm:elysia@2.0.0-rc.13` | 2.0.0-rc.13 |
 | Hono 5 | `hono5` → `npm:hono@5.0.5` | 5.0.5 |
 | Hyper (default) | vendored in `battle/vendor/hyper` | 1.5.1 |
-| Hyper (fewer safety checks) | same, with `MINIMAL_SECURITY`. Hyper calls this "Hyper (minimal)" | 1.5.1 |
+| Hyper (minimal) | same, with `MINIMAL_SECURITY` | 1.5.1 |
+| Plain Bun | `Bun.serve`, no framework | your Bun version |
 
 To bump a version, edit `package.json` and run `bun install`. Hyper is not an npm
 package; see [battle/vendor/hyper](battle/vendor/hyper/README.md).
@@ -140,7 +151,7 @@ bun run battle                  # every scenario, default profile
 bun run battle routing          # one group
 bun run battle routing/static   # one scenario
 bun run battle --profile quick  # quick | ci | full | default
-bun run battle --runs 3         # repeat and report means
+bun run battle --runs 10        # repeat; use this for a result in this README
 bun run battle --seed 42        # reproduce a contestant order
 bun run battle --target burger,elysia2   # some contestants only
 bun run battle --no-pin         # let server and bombardier share CPUs
@@ -160,7 +171,9 @@ bun run readme                  # show the newest full battle in this README
 | `errors/not-found` | An unregistered path (404) |
 | `response/text` | A plain-text response |
 
-Each run reports req/s, p99 latency, startup time and memory after load.
+Each run reports req/s, p99 latency, startup time and memory after load. The p99
+is measured at full load, so it mostly shows waiting in line, not how fast one
+request is.
 
 ### Overhead
 

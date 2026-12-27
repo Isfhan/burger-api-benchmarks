@@ -31,7 +31,9 @@ interface CliOptions {
   aot: boolean;
 }
 
-const VALID_CONTESTANTS = new Set<string>(CONTESTANT_ORDER);
+/** Plain Bun has no framework code to time. */
+const OVERHEAD_ORDER = CONTESTANT_ORDER.filter((name) => name !== 'bun');
+const VALID_CONTESTANTS = new Set<string>(OVERHEAD_ORDER);
 
 function parseArgs(argv: string[]): CliOptions {
   let iterations = 300_000;
@@ -79,7 +81,7 @@ function parseArgs(argv: string[]): CliOptions {
 
   return {
     selector: positionals[0],
-    targets: targets ?? CONTESTANT_ORDER,
+    targets: targets ?? OVERHEAD_ORDER,
     config: { iterations, warmup, rounds },
     aot,
   };
@@ -97,7 +99,7 @@ function parseTargets(value: string): ContestantName[] {
   for (const name of names) {
     if (!VALID_CONTESTANTS.has(name)) {
       console.error(
-        `Unknown target "${name}". Valid targets: ${CONTESTANT_ORDER.join(', ')}`,
+        `Unknown target "${name}". Valid targets: ${OVERHEAD_ORDER.join(', ')}`,
       );
       process.exit(1);
     }
