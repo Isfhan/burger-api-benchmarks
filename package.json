@@ -11,7 +11,8 @@
     "overhead": "bun run battle/overhead.ts",
     "size": "bun run src/size-guard.ts",
     "readme": "bun run src/readme-results.ts",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "bun test battle/stats.test.ts"
   },
   "dependencies": {
     "burger-api": "link:burger-api",

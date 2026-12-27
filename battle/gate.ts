@@ -1,3 +1,4 @@
+import type { Metrics } from '../src/types';
 import type { BattleScenario, BattleTarget } from './types';
 
 /** The `fetch` options for a target. */
@@ -84,6 +85,30 @@ export async function checkInvalidProbe(
   const [min, max] = probe.expectStatusRange;
   if (res.status < min || res.status > max) {
     return `invalid body returned ${res.status}, expected ${min}-${max}`;
+  }
+  return null;
+}
+
+/** A few lost connections are normal at full load; more than this is a failure. */
+const MAX_DROPPED = 0.001;
+
+/**
+ * Checks what came back during the load itself. Every response must have the
+ * expected status class, and almost no request may be dropped.
+ */
+export function checkLoad(scenario: BattleScenario, metrics: Metrics): string | null {
+  const expected = `${Math.floor(scenario.expect.status / 100)}xx`;
+  const wrong = Object.entries(metrics.statusCounts ?? {}).filter(
+    ([name, count]) => name !== expected && count > 0,
+  );
+  if (wrong.length) {
+    const list = wrong.map(([name, count]) => `${count} x ${name}`).join(', ');
+    return `wrong status under load: ${list}, expected only ${expected}`;
+  }
+  if (metrics.totalRequests === 0) return 'no response under load';
+  const dropped = metrics.dropped ?? 0;
+  if (dropped / (metrics.totalRequests + dropped) > MAX_DROPPED) {
+    return `${dropped} requests got no response under load`;
   }
   return null;
 }

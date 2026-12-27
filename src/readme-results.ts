@@ -11,6 +11,7 @@
  */
 import { readdirSync, existsSync } from 'node:fs';
 import { battleScenarios } from '../battle/registry';
+import { compareRuns, fastestGroup, mean, overallRuns, runSpread, scenarioRuns } from '../battle/stats';
 import { CONTESTANT_LABEL, CONTESTANT_ORDER, type ContestantName } from '../battle/types';
 
 const REPORTS = 'reports/battle';
@@ -22,6 +23,7 @@ interface BattleRow {
   /** Missing in reports made before compiled builds existed. */
   build?: 'jit' | 'aot';
   contestant: ContestantName;
+  run: number;
   failed: boolean;
   metrics?: { requestsPerSec: number };
 }
@@ -54,29 +56,12 @@ async function pickBattle(arg?: string): Promise<string> {
   for (const d of dirs((d) => !d.startsWith('overhead-'))) {
     const json = await readJson<BattleJson>(`${REPORTS}/${d}/summary.json`);
     const seen = new Set(json.results.map((r) => r.scenarioId));
-    if ([...ids].every((id) => seen.has(id))) return `${REPORTS}/${d}`;
+    // A run with `--target` leaves frameworks out, so it is not a full battle.
+    const names = new Set(json.results.map((r) => r.contestant));
+    const all = CONTESTANT_ORDER.every((c) => c === 'bun' || names.has(c));
+    if (all && [...ids].every((id) => seen.has(id))) return `${REPORTS}/${d}`;
   }
   throw new Error('No full battle report found. Run `bun run battle` first.');
-}
-
-/** Mean req/s per scenario and contestant over all runs; NaN when any run failed. */
-function battleMeans(rows: BattleRow[]) {
-  const sums = new Map<string, { total: number; n: number; failed: boolean }>();
-  for (const r of rows) {
-    const key = `${r.scenarioId}|${r.contestant}`;
-    const cell = sums.get(key) ?? { total: 0, n: 0, failed: false };
-    if (r.failed || !r.metrics) cell.failed = true;
-    else {
-      cell.total += r.metrics.requestsPerSec;
-      cell.n++;
-    }
-    sums.set(key, cell);
-  }
-  const mean = (scenario: string, c: ContestantName) => {
-    const cell = sums.get(`${scenario}|${c}`);
-    return !cell || cell.failed || cell.n === 0 ? NaN : cell.total / cell.n;
-  };
-  return mean;
 }
 
 async function overheadBlock(commit: unknown): Promise<string> {
@@ -109,24 +94,30 @@ const dir = await pickBattle(process.argv[2]);
 const json = await readJson<BattleJson>(`${dir}/summary.json`);
 // The README table shows normal runs only.
 json.results = json.results.filter((r) => r.build !== 'aot');
-const mean = battleMeans(json.results);
 const present = CONTESTANT_ORDER.filter((c) => json.results.some((r) => r.contestant === c));
 const scenarios = battleScenarios.map((s) => s.id).filter((id) => json.results.some((r) => r.scenarioId === id));
-// Averages use only scenarios every contestant passed, so they compare fairly.
-const complete = scenarios.filter((id) => present.every((c) => !Number.isNaN(mean(id, c))));
+const rows = json.results.filter((r) => present.includes(r.contestant) && scenarios.includes(r.scenarioId));
 
-const overall = present
-  .map((c) => {
-    const avg = complete.reduce((a, id) => a + mean(id, c), 0) / complete.length;
-    const wins = complete.filter((id) => present.every((o) => mean(id, c) >= mean(id, o))).length;
-    return { c, avg, wins };
-  })
-  .sort((a, b) => b.avg - a.avg);
-const best = overall[0]!.avg;
+const { values: overall, scenarios: complete } = overallRuns(rows);
+if (complete.length === 0) throw new Error(`${dir} has no scenario that every contestant passed.`);
+const group = fastestGroup(overall);
+const fastest = overall.get(group[0]!)!;
+const spread = runSpread(rows);
 const label = (c: ContestantName) => (c === 'burger' ? `**${CONTESTANT_LABEL[c]}**` : CONTESTANT_LABEL[c]);
 
+function overallRow(c: ContestantName, runs: number[]): string {
+  const { diff, margin } = compareRuns(runs, fastest);
+  const range = Number.isFinite(margin) ? ` ± ${margin.toFixed(1)}` : '';
+  const versus = runs === fastest ? '—' : `${diff > 0 ? '+' : ''}${diff.toFixed(1)}%${range}`;
+  let result = 'slower';
+  if (c === 'bun') result = 'the limit, not ranked';
+  else if (json.runs < 2) result = 'needs more runs';
+  else if (group.includes(c)) result = group.length > 1 ? 'tie for fastest' : 'fastest';
+  return `| ${label(c)} | ${fmt(mean(runs))} | ${fmt(Math.min(...runs))} to ${fmt(Math.max(...runs))} | ${versus} | ${result} |`;
+}
+
 const m = json.meta;
-const removed = json.results.some((r) => !CONTESTANT_ORDER.includes(r.contestant));
+const removed = json.results.length > rows.length;
 const removedNote = removed
   ? ' That report also covers frameworks that have since been removed from the battle.'
   : '';
@@ -138,29 +129,32 @@ const lines = [
   START,
   `Measured on ${m.date} on ${m.os === 'win32' ? 'Windows' : m.os}, ${String(m.cpu).replace(/\(R\)|\(TM\)/g, '')}, Bun ${m.bunVersion}, BurgerAPI ${m.burgerApiVersion} (\`${m.burgerApiCommit}\`${m.burgerApiDirty ? ', uncommitted changes' : ''}). ` +
     `${json.runs} run${json.runs > 1 ? 's' : ''} per contestant${json.pin ? `, server and load generator on separate CPUs (${json.pin})` : ''}. ` +
-    `One test can move by about 3% between runs, so look at the average first.${failedNote} ` +
+    (json.runs > 1
+      ? `The same test moved by ${spread.median.toFixed(1)}% between runs in the middle case and ${spread.max.toFixed(1)}% in the worst.`
+      : 'One run cannot show how much results move.') +
+    `${failedNote} ` +
     `Full tables with latency, startup and memory: [battle report](${dir}/summary.md).${removedNote}`,
   '',
   `**HTTP battle** (requests per second over real HTTP, average of ${complete.length} scenarios, higher is better)`,
   '',
-  '| Framework | req/s | vs fastest | Scenario wins |',
-  '|---|---:|---:|---:|',
-  ...overall.map(
-    ({ c, avg, wins }) =>
-      `| ${label(c)} | ${fmt(avg)} | ${avg === best ? '—' : `${(((avg - best) / best) * 100).toFixed(1)}%`} | ${wins} |`,
-  ),
+  '| Framework | req/s | Slowest to fastest run | vs fastest | Result |',
+  '|---|---:|---:|---:|---|',
+  ...[...overall].sort((a, b) => mean(b[1]) - mean(a[1])).map(([c, runs]) => overallRow(c, runs)),
+  '',
+  '"±" is the 95% range. A tie means the runs cannot separate the frameworks: the real difference could be zero.',
   '',
   '<details>',
-  '<summary>Per scenario (req/s, best in bold)</summary>',
+  '<summary>Per scenario (req/s, bold = fastest or tied for it)</summary>',
   '',
   `| Scenario | ${present.map((c) => CONTESTANT_LABEL[c]).join(' | ')} |`,
   `|---|${present.map(() => '---:').join('|')}|`,
   ...scenarios.map((id) => {
-    const top = Math.max(...present.map((c) => mean(id, c)).filter((v) => !Number.isNaN(v)));
+    const values = scenarioRuns(rows, id);
+    const top = json.runs > 1 ? fastestGroup(values) : [];
     const cells = present.map((c) => {
-      const v = mean(id, c);
-      if (Number.isNaN(v)) return 'FAIL';
-      return v === top ? `**${fmt(v)}**` : fmt(v);
+      const runs = values.get(c);
+      if (!runs) return 'FAIL';
+      return top.includes(c) ? `**${fmt(mean(runs))}**` : fmt(mean(runs));
     });
     return `| ${id} | ${cells.join(' | ')} |`;
   }),
@@ -176,4 +170,7 @@ const b = readme.indexOf(END);
 if (a === -1 || b === -1) throw new Error('README.md is missing the RESULTS markers.');
 await Bun.write('README.md', readme.slice(0, a) + lines.join('\n') + readme.slice(b + END.length));
 console.log(`README results updated from ${dir}`);
+if (json.runs < 5) {
+  console.log(`Only ${json.runs} run(s): use --runs 10 for a result that can separate close frameworks.`);
+}
 console.log(`Commit it with the report: git add -f ${dir}/summary.md ${dir}/summary.json`);
